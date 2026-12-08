@@ -8,7 +8,7 @@ basedir=$(pwd -P)
 cd - || exit
 
 upstreamDir="C2ME-fabric"
-upstreamBranch="dev/26.3.0"
+upstreamBranch="dev/26.4.0"
 
 function bashColor() {
   if [ "$2" ]; then

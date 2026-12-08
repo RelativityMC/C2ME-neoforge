@@ -5,7 +5,7 @@ Subject: [PATCH] Port to NeoForge
 
 
 diff --git a/build.gradle b/build.gradle
-index 1e3c2e73..354235f1 100644
+index 80d46e9b..938df401 100644
 --- a/build.gradle
 +++ b/build.gradle
 @@ -59,7 +59,7 @@ configure(allprojects) {
@@ -34,7 +34,22 @@ index 1e3c2e73..354235f1 100644
          def lwjglCentral = mavenCentral {
              content {
                  includeGroup "org.lwjgl"
-@@ -132,23 +133,20 @@ allprojects {
+@@ -104,6 +105,14 @@ allprojects {
+                 includeGroup "org.lwjgl"
+             }
+         }
++        maven {
++            name = "Maven for PR #3748" // https://github.com/neoforged/NeoForge/pull/3748
++            url = uri("https://prmaven.neoforged.net/NeoForge/pr3748")
++            content {
++                includeModule("net.neoforged", "neoforge")
++                includeModule("net.neoforged", "testframework")
++            }
++        }
+         if (project.hasProperty("maven_use_gpr")) {
+             maven {
+                 url = uri("https://maven.pkg.github.com/RelativityMC/yarn")
+@@ -142,23 +151,20 @@ allprojects {
  configure (allprojects - project(":tests")) {
      if (project != project(":") && project.parent != project(":")) return
  
@@ -64,7 +79,7 @@ index 1e3c2e73..354235f1 100644
      remapJar {
          addNestedDependencies = true
      }
-@@ -181,7 +179,7 @@ configure (allprojects - project(":tests")) {
+@@ -194,7 +200,7 @@ configure (allprojects - project(":tests")) {
      processResources {
          inputs.property "version", version + "+" + minecraft_version
  
@@ -73,7 +88,7 @@ index 1e3c2e73..354235f1 100644
              expand "version": version + "+" + minecraft_version
          }
      }
-@@ -222,11 +220,11 @@ configure (allprojects - project(":tests")) {
+@@ -235,11 +241,11 @@ configure (allprojects - project(":tests")) {
  configure (allprojects - project(":tests")) {
      dependencies {
          implementation "com.ibm.async:asyncutil:${async_util_version}"
@@ -87,7 +102,7 @@ index 1e3c2e73..354235f1 100644
          api "com.ishland.flowsched:flowsched"
  
          // workaround loom issue for devlaunch
-@@ -241,11 +239,9 @@ configure (allprojects - project(":tests")) {
+@@ -254,11 +260,9 @@ configure (allprojects - project(":tests")) {
  
          if (project == rootProject) {
              include implementation("com.ibm.async:asyncutil:${async_util_version}")
@@ -100,7 +115,7 @@ index 1e3c2e73..354235f1 100644
              include "io.reactivex.rxjava3:rxjava:${rxjava_version}"
              include "org.reactivestreams:reactive-streams:${reactive_streams_version}"
              include implementation("com.github.ben-manes.caffeine:caffeine:${caffeine_version}")
-@@ -254,7 +250,6 @@ configure (allprojects - project(":tests")) {
+@@ -267,7 +271,6 @@ configure (allprojects - project(":tests")) {
          testImplementation platform("org.junit:junit-bom:${junit_version}")
          testImplementation 'org.junit.jupiter:junit-jupiter'
          testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -108,7 +123,7 @@ index 1e3c2e73..354235f1 100644
      }
  
      test {
-@@ -378,6 +373,7 @@ dependencies {
+@@ -391,6 +394,7 @@ dependencies {
  String getVersionSuffix() {
      def stdout = providers.exec {
          commandLine 'git', 'describe', '--tags', '--dirty', '--broken'
@@ -117,7 +132,7 @@ index 1e3c2e73..354235f1 100644
      stdout = stdout.toString().strip()
      def suffix = ""
 diff --git a/buildSrc/build.gradle b/buildSrc/build.gradle
-index df917290..5122ced9 100644
+index b34d3c24..cc1628fe 100644
 --- a/buildSrc/build.gradle
 +++ b/buildSrc/build.gradle
 @@ -9,6 +9,7 @@ group = 'com.ishland.c2me'
@@ -128,12 +143,14 @@ index df917290..5122ced9 100644
  }
  
  dependencies {
-@@ -18,7 +19,7 @@ dependencies {
+@@ -18,8 +19,8 @@ dependencies {
      // https://mvnrepository.com/artifact/com.google.code.gson/gson
      implementation 'com.google.code.gson:gson:2.13.2'
  
--    implementation 'net.fabricmc.fabric-loom-remap:net.fabricmc.fabric-loom-remap.gradle.plugin:1.17-SNAPSHOT'
-+    implementation 'org.relativitymc.neo-loom-remap:org.relativitymc.neo-loom-remap.gradle.plugin:1.17-SNAPSHOT'
+-    implementation 'net.fabricmc.fabric-loom-remap:net.fabricmc.fabric-loom-remap.gradle.plugin:1.19-SNAPSHOT'
+-    implementation 'net.fabricmc:fabric-loom:1.19-SNAPSHOT'
++    implementation 'org.relativitymc.neo-loom-remap:org.relativitymc.neo-loom-remap.gradle.plugin:1.19-SNAPSHOT'
++    implementation 'org.relativitymc:neo-loom:1.19-SNAPSHOT'
  }
  
  gradlePlugin {
@@ -185,7 +202,7 @@ index f6708052..39a7ebee 100644
 +
  }
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/ModuleEntryPoint.java b/c2me-base/src/main/java/com/ishland/c2me/base/ModuleEntryPoint.java
-index 334d5b87..520bc37d 100644
+index 0b28bea2..419561ff 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/ModuleEntryPoint.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/ModuleEntryPoint.java
 @@ -24,8 +24,8 @@ package com.ishland.c2me.base;
@@ -199,7 +216,7 @@ index 334d5b87..520bc37d 100644
  import net.objecthunter.exp4j.ExpressionBuilder;
  import net.objecthunter.exp4j.function.Function;
  import org.slf4j.Logger;
-@@ -101,7 +101,7 @@ public class ModuleEntryPoint {
+@@ -102,7 +102,7 @@ public class ModuleEntryPoint {
                      """)
              .getEnum(
                      ThreadPriorityPresets.class,
@@ -208,7 +225,7 @@ index 334d5b87..520bc37d 100644
                      ThreadPriorityPresets.LOWER
              );
  
-@@ -126,18 +126,6 @@ public class ModuleEntryPoint {
+@@ -127,18 +127,6 @@ public class ModuleEntryPoint {
                      """)
              .getBoolean(true, false);
  
@@ -227,7 +244,7 @@ index 334d5b87..520bc37d 100644
      public static final int defaultParallelism;
  
      private static int fetchedCoreCount = -1;
-@@ -203,7 +191,7 @@ public class ModuleEntryPoint {
+@@ -204,7 +192,7 @@ public class ModuleEntryPoint {
                          .build()
                          .setVariable("is_windows", PlatformDependent.isWindows() ? 1 : 0)
                          .setVariable("is_j9vm", PlatformDependent.isJ9Jvm() ? 1 : 0)
@@ -423,6 +440,52 @@ index 976885d4..00000000
 -    public static final boolean fabric_lifecycle_events_v1 = FabricLoader.getInstance().isModLoaded("fabric-lifecycle-events-v1");
 -
 -}
+diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FNLBindings.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FNLBindings.java
+index ce189526..9df29d4e 100644
+--- a/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FNLBindings.java
++++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FNLBindings.java
+@@ -21,7 +21,7 @@
+ 
+ package com.ishland.c2me.base.common.integration.lithostitched;
+ 
+-import net.fabricmc.loader.api.FabricLoader;
++import net.neoforged.fml.loading.FMLLoader;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -80,7 +80,7 @@ public class FNLBindings {
+         MethodHandle mh_mWarpTransformType3D = null;
+         boolean available = false;
+ 
+-        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
++        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
+             try {
+                 class_FastNoiseConfig = Class.forName("dev.worldgen.lithostitched.api.worldgen.densityfunction.fastnoise.FastNoiseConfig");
+                 Class<?> class_FNL = Class.forName("dev.worldgen.lithostitched.api.worldgen.densityfunction.fastnoise.FNL");
+diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FastNoiseBindings.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FastNoiseBindings.java
+index cf6104a2..c49cd1ff 100644
+--- a/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FastNoiseBindings.java
++++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FastNoiseBindings.java
+@@ -21,9 +21,9 @@
+ 
+ package com.ishland.c2me.base.common.integration.lithostitched;
+ 
+-import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.registry.entry.RegistryEntry;
+ import net.minecraft.world.gen.densityfunction.DensityFunction;
++import net.neoforged.fml.loading.FMLLoader;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -57,7 +57,7 @@ public class FastNoiseBindings {
+         MethodHandle mh_shiftZ = null;
+         boolean available = false;
+ 
+-        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
++        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
+             try {
+                 class_FastNoiseDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.FastNoiseDensityFunction");
+                 class_FastNoiseConfig = Class.forName("dev.worldgen.lithostitched.api.worldgen.densityfunction.fastnoise.FastNoiseConfig");
 diff --git a/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/C2METestMod.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/network/ClientChannelRegisterPayloadEvent.java
 similarity index 65%
 rename from tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/C2METestMod.java
@@ -541,32 +604,29 @@ index 205bd56e..cf828efc 100644
  
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/util/HookCompatibility.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/util/HookCompatibility.java
 new file mode 100644
-index 00000000..594ca1f3
+index 00000000..959a90a1
 --- /dev/null
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/util/HookCompatibility.java
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,120 @@
 +/*
-+ * The MIT License (MIT)
++ * SPDX-License-Identifier: LGPL-3.0-only
++ *
++ * This file is a part of Concurrent Chunk Management Engine,
++ * a mod designed to improve the chunk performance of Minecraft.
 + *
 + * Copyright (c) 2021-2026 ishland
 + *
-+ * Permission is hereby granted, free of charge, to any person obtaining a copy
-+ * of this software and associated documentation files (the "Software"), to deal
-+ * in the Software without restriction, including without limitation the rights
-+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-+ * copies of the Software, and to permit persons to whom the Software is
-+ * furnished to do so, subject to the following conditions:
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU Lesser General Public License as
++ * published by the Free Software Foundation, version 3 only.
 + *
-+ * The above copyright notice and this permission notice shall be included in
-+ * all copies or substantial portions of the Software.
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU Lesser General Public License for more details.
 + *
-+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-+ * THE SOFTWARE.
++ * You should have received a copy of the GNU Lesser General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 + */
 +
 +package com.ishland.c2me.base.common.util;
@@ -785,7 +845,7 @@ index 44e37c8a..52ea1388 100644
              for (Map.Entry<Thread, ThreadState> entry : ThreadInstrumentation.entrySet()) {
 diff --git a/c2me-base/src/main/resources/META-INF/neoforge.mods.toml b/c2me-base/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..76bac433
+index 00000000..87b947f3
 --- /dev/null
 +++ b/c2me-base/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,26 @@
@@ -801,7 +861,7 @@ index 00000000..76bac433
 +modId="c2me_base"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Base)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''A NeoForge mod designed to improve the chunk performance of Minecraft.'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -928,6 +988,19 @@ index b8d867b3..e1f72a97 100644
 +    modImplementation "net.caffeinemc:sodium-neoforge-api:0.8.7+mc26.1"
  }
  
+diff --git a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/ModuleEntryPoint.java b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/ModuleEntryPoint.java
+index 50cc8d4d..5261ea9f 100644
+--- a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/ModuleEntryPoint.java
++++ b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/ModuleEntryPoint.java
+@@ -30,7 +30,7 @@ public class ModuleEntryPoint {
+             .key("clientSideConfig.modifyMaxVDConfig.enabled")
+             .comment("Whether to modify maximum view distance")
+             .incompatibleMod("bobby", "*")
+-            .incompatibleMod("iris", "<1.10.2")
++            .incompatibleMod("iris", "(,1.10.2)")
+             .getBoolean(true, false);
+ 
+     static {
 diff --git a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/ClientExtNetworking.java b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/ClientExtNetworking.java
 index f5f3b77f..8fe65962 100644
 --- a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/ClientExtNetworking.java
@@ -1073,7 +1146,7 @@ index 6995abc2..f48dc437 100644
  
 diff --git a/c2me-client-uncapvd/src/main/resources/META-INF/neoforge.mods.toml b/c2me-client-uncapvd/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..2289abcf
+index 00000000..a2a68767
 --- /dev/null
 +++ b/c2me-client-uncapvd/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,37 @@
@@ -1089,7 +1162,7 @@ index 00000000..2289abcf
 +modId="c2me_client_uncapvd"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Client/Uncap View Distance)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Client-side module for modifying maximum view distance'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -1178,7 +1251,7 @@ index 11104c69..d69b8049 100644
 +}
 diff --git a/c2me-fixes-chunkio-threading-issues/src/main/resources/META-INF/neoforge.mods.toml b/c2me-fixes-chunkio-threading-issues/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..3f3101f2
+index 00000000..e3149a8d
 --- /dev/null
 +++ b/c2me-fixes-chunkio-threading-issues/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
@@ -1194,7 +1267,7 @@ index 00000000..3f3101f2
 +modId="c2me_fixes_chunkio_threading_issues"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Fixes/Chunk IO/Threading Issues)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Fixes threading issues related to chunk IO'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -1271,7 +1344,7 @@ index 11104c69..9642e33c 100644
 +}
 diff --git a/c2me-fixes-general-threading-issues/src/main/resources/META-INF/neoforge.mods.toml b/c2me-fixes-general-threading-issues/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..317ba9cd
+index 00000000..7386494b
 --- /dev/null
 +++ b/c2me-fixes-general-threading-issues/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
@@ -1287,7 +1360,7 @@ index 00000000..317ba9cd
 +modId="c2me_fixes_general_threading_issues"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Fixes/General/Threading Issues)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Fixes threading issues for general chunk storage'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -1387,7 +1460,7 @@ index 90061b6c..ded24b71 100644
  
 diff --git a/c2me-fixes-worldgen-threading-issues/src/main/resources/META-INF/neoforge.mods.toml b/c2me-fixes-worldgen-threading-issues/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..78b78291
+index 00000000..76345025
 --- /dev/null
 +++ b/c2me-fixes-worldgen-threading-issues/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,40 @@
@@ -1403,7 +1476,7 @@ index 00000000..78b78291
 +modId="c2me_fixes_worldgen_threading_issues"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Fixes/WorldGen/Threading Issues)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Fixes threading issues for vanilla world generation code'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -1488,7 +1561,7 @@ index 11104c69..6710a6d4 100644
 +}
 diff --git a/c2me-fixes-worldgen-vanilla-bugs/src/main/resources/META-INF/neoforge.mods.toml b/c2me-fixes-worldgen-vanilla-bugs/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..c131913b
+index 00000000..89fa4ae8
 --- /dev/null
 +++ b/c2me-fixes-worldgen-vanilla-bugs/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
@@ -1504,7 +1577,7 @@ index 00000000..c131913b
 +modId="c2me_fixes_worldgen_vanilla_bugs"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Fixes/WorldGen/Vanilla Bugs)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Fixes for some vanilla worldgen crashing bugs'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -1733,7 +1806,7 @@ index 0ebb2d40..a5238cea 100644
  
 diff --git a/c2me-notickvd/src/main/resources/META-INF/neoforge.mods.toml b/c2me-notickvd/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..3767cb79
+index 00000000..95aba0fb
 --- /dev/null
 +++ b/c2me-notickvd/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
@@ -1749,7 +1822,7 @@ index 00000000..3767cb79
 +modId="c2me_notickvd"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (No Tick View Distance)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''An faster alternative implementation of simulation distance supporting view distance up to 248 chunks'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -1844,7 +1917,7 @@ index ef0801f8..c8b80648 100644
              try {
 diff --git a/c2me-opts-accel-opencl/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-accel-opencl/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..447328bb
+index 00000000..4ab512fa
 --- /dev/null
 +++ b/c2me-opts-accel-opencl/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,47 @@
@@ -1860,7 +1933,7 @@ index 00000000..447328bb
 +modId="c2me_opts_accel_opencl"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Optimizations/Acceleration/OpenCL)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''OpenCL acceleration for world generation'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -1990,7 +2063,7 @@ index e2e5efcc..a3e4896f 100644
          return true;
      }
 diff --git a/c2me-opts-allocs/src/main/java/com/ishland/c2me/opts/allocs/mixin/MixinNbtCompound1.java b/c2me-opts-allocs/src/main/java/com/ishland/c2me/opts/allocs/mixin/MixinNbtCompound1.java
-index dc3448d8..c0382891 100644
+index 840ee220..107088d8 100644
 --- a/c2me-opts-allocs/src/main/java/com/ishland/c2me/opts/allocs/mixin/MixinNbtCompound1.java
 +++ b/c2me-opts-allocs/src/main/java/com/ishland/c2me/opts/allocs/mixin/MixinNbtCompound1.java
 @@ -25,6 +25,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -2001,18 +2074,17 @@ index dc3448d8..c0382891 100644
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.ModifyVariable;
-@@ -33,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
+@@ -33,6 +34,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  import java.util.HashMap;
  import java.util.Map;
  
 -@Mixin(targets = "net.minecraft.nbt.NbtCompound$1")
 +@Mixin(targets = {"net.minecraft.nbt.NbtCompound$1"})
  public abstract class MixinNbtCompound1 implements NbtType<NbtCompound> {
- 
-     @SuppressWarnings("UnnecessaryQualifiedMemberReference")
+ }
 diff --git a/c2me-opts-allocs/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-allocs/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..e54eab96
+index 00000000..39ded565
 --- /dev/null
 +++ b/c2me-opts-allocs/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
@@ -2028,7 +2100,7 @@ index 00000000..e54eab96
 +modId="c2me_opts_allocs"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Optimizations/Memory Allocations)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Optimizations related to chunk access'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -2103,13 +2175,13 @@ index 46f21de2..00000000
 -}
 diff --git a/c2me-opts-chunk-access/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-chunk-access/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..a97e1f0c
+index 00000000..9194e94f
 --- /dev/null
 +++ b/c2me-opts-chunk-access/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -2119,7 +2191,7 @@ index 00000000..a97e1f0c
 +modId="c2me_opts_chunk_access"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Optimizations/Chunk Access)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Optimizations related to chunk access'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -2157,13 +2229,13 @@ index 11104c69..04c94622 100644
 +}
 diff --git a/c2me-opts-chunkio/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-chunkio/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..4bafcc83
+index 00000000..eade241f
 --- /dev/null
 +++ b/c2me-opts-chunkio/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -2173,7 +2245,7 @@ index 00000000..4bafcc83
 +modId="c2me_opts_chunkio"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Optimizations/Chunk IO)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Optimizations for chunk IO'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -2249,6 +2321,215 @@ index 748a5aca..8485eb36 100644
 +        ])
 +    }
 +}
+diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/AxisBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/AxisBindings.java
+index 44c804c8..5be63876 100644
+--- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/AxisBindings.java
++++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/AxisBindings.java
+@@ -27,9 +27,9 @@ package com.ishland.c2me.opts.dfc.common.ast.integration.lithostitched;
+ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
+ import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
+ import com.ishland.c2me.opts.dfc.common.ast.misc.CoordinateF64Node;
+-import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.util.math.Direction;
+ import net.minecraft.world.gen.densityfunction.DensityFunction;
++import net.neoforged.fml.loading.FMLLoader;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -50,7 +50,7 @@ public class AxisBindings {
+         MethodHandle mh_axis = null;
+         boolean available = false;
+ 
+-        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
++        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
+             try {
+                 class_AxisDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.AxisDensityFunction");
+                 mh_axis = MethodHandles.lookup().findVirtual(class_AxisDensityFunction, "axis", MethodType.methodType(Direction.Axis.class));
+diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CeilBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CeilBindings.java
+index 4f7882e7..c2a5aef3 100644
+--- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CeilBindings.java
++++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CeilBindings.java
+@@ -28,8 +28,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
+ import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
+ import com.ishland.c2me.opts.dfc.common.ast.McToAst;
+ import com.ishland.c2me.opts.dfc.common.ast.unary.CeilNode;
+-import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.world.gen.densityfunction.DensityFunction;
++import net.neoforged.fml.loading.FMLLoader;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -50,7 +50,7 @@ public class CeilBindings {
+         MethodHandle mh_argument = null;
+         boolean available = false;
+ 
+-        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
++        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
+             try {
+                 class_CeilDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.CeilDensityFunction");
+                 mh_argument = MethodHandles.lookup().findVirtual(class_CeilDensityFunction, "argument", MethodType.methodType(DensityFunction.class));
+diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CosBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CosBindings.java
+index 6b00c443..21c82ea7 100644
+--- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CosBindings.java
++++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CosBindings.java
+@@ -28,8 +28,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
+ import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
+ import com.ishland.c2me.opts.dfc.common.ast.McToAst;
+ import com.ishland.c2me.opts.dfc.common.ast.unary.CosNode;
+-import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.world.gen.densityfunction.DensityFunction;
++import net.neoforged.fml.loading.FMLLoader;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -50,7 +50,7 @@ public class CosBindings {
+         MethodHandle mh_argument = null;
+         boolean available = false;
+ 
+-        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
++        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
+             try {
+                 class_CosDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.CosDensityFunction");
+                 mh_argument = MethodHandles.lookup().findVirtual(class_CosDensityFunction, "argument", MethodType.methodType(DensityFunction.class));
+diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/FloorBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/FloorBindings.java
+index dc1b7fe9..8b4293bb 100644
+--- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/FloorBindings.java
++++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/FloorBindings.java
+@@ -28,8 +28,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
+ import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
+ import com.ishland.c2me.opts.dfc.common.ast.McToAst;
+ import com.ishland.c2me.opts.dfc.common.ast.unary.FloorNode;
+-import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.world.gen.densityfunction.DensityFunction;
++import net.neoforged.fml.loading.FMLLoader;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -50,7 +50,7 @@ public class FloorBindings {
+         MethodHandle mh_argument = null;
+         boolean available = false;
+ 
+-        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
++        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
+             try {
+                 class_FloorDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.FloorDensityFunction");
+                 mh_argument = MethodHandles.lookup().findVirtual(class_FloorDensityFunction, "argument", MethodType.methodType(DensityFunction.class));
+diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/MixBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/MixBindings.java
+index 954f4d55..3ee8d7c7 100644
+--- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/MixBindings.java
++++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/MixBindings.java
+@@ -29,8 +29,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstNode;
+ import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
+ import com.ishland.c2me.opts.dfc.common.ast.McToAst;
+ import com.ishland.c2me.opts.dfc.common.ast.integration.lithostitched.misc.MixNode;
+-import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.world.gen.densityfunction.DensityFunction;
++import net.neoforged.fml.loading.FMLLoader;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -55,7 +55,7 @@ public class MixBindings {
+         MethodHandle mh_argument2 = null;
+         boolean available = false;
+ 
+-        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
++        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
+             try {
+                 class_MixDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.MixDensityFunction");
+                 mh_input = MethodHandles.lookup().findVirtual(class_MixDensityFunction, "input", MethodType.methodType(DensityFunction.class));
+diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SelectBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SelectBindings.java
+index be2c806e..05f1d1cb 100644
+--- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SelectBindings.java
++++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SelectBindings.java
+@@ -29,9 +29,9 @@ import com.ishland.c2me.opts.dfc.common.ast.AstNode;
+ import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
+ import com.ishland.c2me.opts.dfc.common.ast.McToAst;
+ import com.ishland.c2me.opts.dfc.common.ast.integration.lithostitched.misc.SelectF64Node;
+-import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.util.dynamic.Range;
+ import net.minecraft.world.gen.densityfunction.DensityFunction;
++import net.neoforged.fml.loading.FMLLoader;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -61,7 +61,7 @@ public class SelectBindings {
+         MethodHandle mh_range = null;
+         boolean available = false;
+ 
+-        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
++        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
+             try {
+                 class_SelectDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.SelectDensityFunction");
+                 mh_input = MethodHandles.lookup().findVirtual(class_SelectDensityFunction, "input", MethodType.methodType(DensityFunction.class));
+diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/ShiftBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/ShiftBindings.java
+index 223509db..53784550 100644
+--- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/ShiftBindings.java
++++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/ShiftBindings.java
+@@ -30,8 +30,8 @@ import com.ishland.c2me.opts.dfc.common.ast.McToAst;
+ import com.ishland.c2me.opts.dfc.common.ast.binary.AddNode;
+ import com.ishland.c2me.opts.dfc.common.ast.misc.RepositionNode;
+ import com.ishland.c2me.opts.dfc.common.ast.misc.CoordinateF64Node;
+-import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.world.gen.densityfunction.DensityFunction;
++import net.neoforged.fml.loading.FMLLoader;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -58,7 +58,7 @@ public class ShiftBindings {
+         MethodHandle mh_shiftZ = null;
+         boolean available = false;
+ 
+-        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
++        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
+             try {
+                 class_ShiftDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.ShiftDensityFunction");
+                 mh_input = MethodHandles.lookup().findVirtual(class_ShiftDensityFunction, "input", MethodType.methodType(DensityFunction.class));
+diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SinBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SinBindings.java
+index 58be5cf6..eb110046 100644
+--- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SinBindings.java
++++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SinBindings.java
+@@ -28,8 +28,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
+ import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
+ import com.ishland.c2me.opts.dfc.common.ast.McToAst;
+ import com.ishland.c2me.opts.dfc.common.ast.unary.SinNode;
+-import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.world.gen.densityfunction.DensityFunction;
++import net.neoforged.fml.loading.FMLLoader;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -50,7 +50,7 @@ public class SinBindings {
+         MethodHandle mh_argument = null;
+         boolean available = false;
+ 
+-        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
++        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
+             try {
+                 class_SinDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.SinDensityFunction");
+                 mh_argument = MethodHandles.lookup().findVirtual(class_SinDensityFunction, "argument", MethodType.methodType(DensityFunction.class));
+diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SqrtBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SqrtBindings.java
+index 07d41f80..43958a3c 100644
+--- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SqrtBindings.java
++++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SqrtBindings.java
+@@ -28,8 +28,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
+ import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
+ import com.ishland.c2me.opts.dfc.common.ast.McToAst;
+ import com.ishland.c2me.opts.dfc.common.ast.unary.SqrtNode;
+-import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.world.gen.densityfunction.DensityFunction;
++import net.neoforged.fml.loading.FMLLoader;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -50,7 +50,7 @@ public class SqrtBindings {
+         MethodHandle mh_argument = null;
+         boolean available = false;
+ 
+-        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
++        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
+             try {
+                 class_SqrtDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.SqrtDensityFunction");
+                 mh_argument = MethodHandles.lookup().findVirtual(class_SqrtDensityFunction, "argument", MethodType.methodType(DensityFunction.class));
 diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/tectonic/ConfigClampBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/tectonic/ConfigClampBindings.java
 index c38a3fad..35b5a08a 100644
 --- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/tectonic/ConfigClampBindings.java
@@ -2297,13 +2578,13 @@ index 537744b1..b156dd16 100644
                  mh_noise = MethodHandles.lookup().findVirtual(class_ConfigNoise, "noise", MethodType.methodType(DensityFunction.Noise.class));
 diff --git a/c2me-opts-dfc/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-dfc/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..aa7ae047
+index 00000000..a59a0213
 --- /dev/null
 +++ b/c2me-opts-dfc/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -2313,7 +2594,7 @@ index 00000000..aa7ae047
 +modId="c2me_opts_dfc"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Optimizations/Density Function Compiler)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Optimizations for density functions used in world generation'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -2390,13 +2671,13 @@ index 11104c69..03ab653c 100644
 +}
 diff --git a/c2me-opts-math/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-math/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..9361ea12
+index 00000000..37d51dcc
 --- /dev/null
 +++ b/c2me-opts-math/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -2406,7 +2687,7 @@ index 00000000..9361ea12
 +modId="c2me_opts_math"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Optimizations/Math)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Optimizations for math used in world generation'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -2487,13 +2768,13 @@ index e4e66d60..be403653 100644
  }
 diff --git a/c2me-opts-natives-math/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-natives-math/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..bd468fa7
+index 00000000..fe280b17
 --- /dev/null
 +++ b/c2me-opts-natives-math/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -2503,7 +2784,7 @@ index 00000000..bd468fa7
 +modId="c2me_opts_natives_math"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Optimizations/Natives Math)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Optimizations for math using native libraries'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -2580,13 +2861,13 @@ index 11104c69..f43d26d6 100644
 +}
 diff --git a/c2me-opts-scheduling/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-scheduling/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..b0a8f1d7
+index 00000000..49b0cc68
 --- /dev/null
 +++ b/c2me-opts-scheduling/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -2596,7 +2877,7 @@ index 00000000..b0a8f1d7
 +modId="c2me_opts_scheduling"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Optimizations/Scheduling)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Chunk scheduling optimizations'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -2688,13 +2969,13 @@ index 11104c69..598b513b 100644
 +}
 diff --git a/c2me-opts-worldgen-general/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-worldgen-general/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..1bef8012
+index 00000000..7199be28
 --- /dev/null
 +++ b/c2me-opts-worldgen-general/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -2704,7 +2985,7 @@ index 00000000..1bef8012
 +modId="c2me_opts_worldgen_general"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Optimizations/General WorldGen)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Optimizations for general world generation performance'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -2797,13 +3078,13 @@ index 18bc167b..7dcfb029 100644
      private static float getStructureWeight(int x, int y, int z, int yy) {
 diff --git a/c2me-opts-worldgen-vanilla/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-worldgen-vanilla/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..83d9bdd1
+index 00000000..63c021a0
 --- /dev/null
 +++ b/c2me-opts-worldgen-vanilla/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,40 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -2813,7 +3094,7 @@ index 00000000..83d9bdd1
 +modId="c2me_opts_worldgen_vanilla"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Optimizations/Vanilla WorldGen)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Optimizations targeting vanilla world generation'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -2948,20 +3229,8 @@ index 71a30886..2b083986 100644
      }
 +
  }
-diff --git a/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/common/ChunkDataSerializer.java b/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/common/ChunkDataSerializer.java
-index 7891926b..fc70003e 100644
---- a/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/common/ChunkDataSerializer.java
-+++ b/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/common/ChunkDataSerializer.java
-@@ -28,7 +28,6 @@ import com.ishland.c2me.base.mixin.access.IStructureStart;
- import com.mojang.serialization.Codec;
- import it.unimi.dsi.fastutil.longs.LongSet;
- import it.unimi.dsi.fastutil.shorts.ShortList;
--import net.fabricmc.loader.api.FabricLoader;
- import net.minecraft.SharedConstants;
- import net.minecraft.block.Block;
- import net.minecraft.block.BlockState;
 diff --git a/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/mixin/MixinThreadedAnvilChunkStorage.java b/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/mixin/MixinThreadedAnvilChunkStorage.java
-index 41dea5f7..58124acd 100644
+index 9f4b8c35..5db08291 100644
 --- a/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/mixin/MixinThreadedAnvilChunkStorage.java
 +++ b/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/mixin/MixinThreadedAnvilChunkStorage.java
 @@ -44,6 +44,8 @@ import net.minecraft.world.chunk.SerializedChunk;
@@ -2983,13 +3252,13 @@ index 41dea5f7..58124acd 100644
              CompletableFuture<byte[]> serializationFuture = CompletableFuture.supplyAsync(() -> {
 diff --git a/c2me-rewrites-chunk-serializer/src/main/resources/META-INF/neoforge.mods.toml b/c2me-rewrites-chunk-serializer/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..342b93f9
+index 00000000..d6f497dc
 --- /dev/null
 +++ b/c2me-rewrites-chunk-serializer/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
 +modLoader="javafml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -2999,7 +3268,7 @@ index 00000000..342b93f9
 +modId="c2me_rewrites_chunk_serializer"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Rewrites/Chunk Serializer)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, Kroppeb"
 +description='''Optimizations related to chunk serialization'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -3146,10 +3415,10 @@ index e52f5ecf..bb8437e7 100644
          if (MH_onChunkInaccessible != null) {
              try {
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/fapi/LifecycleEventInvoker.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/fapi/LifecycleEventInvoker.java
-index f8d08658..7103863c 100644
+index f8d08658..b5c4046d 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/fapi/LifecycleEventInvoker.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/fapi/LifecycleEventInvoker.java
-@@ -21,12 +21,12 @@
+@@ -21,12 +21,13 @@
  
  package com.ishland.c2me.rewrites.chunksystem.common.fapi;
  
@@ -3161,10 +3430,11 @@ index f8d08658..7103863c 100644
  import net.minecraft.world.chunk.WorldChunk;
 +import net.neoforged.neoforge.common.NeoForge;
 +import net.neoforged.neoforge.event.level.ChunkEvent;
++import net.neoforged.neoforge.event.level.ChunkTicketLevelUpdatedEvent;
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
-@@ -37,10 +37,7 @@ public class LifecycleEventInvoker {
+@@ -37,10 +38,7 @@ public class LifecycleEventInvoker {
  
      public static void invokeChunkLoaded(ServerWorld world, WorldChunk chunk, boolean newChunk) {
          try {
@@ -3176,7 +3446,7 @@ index f8d08658..7103863c 100644
          } catch (Throwable t) {
              LOGGER.error("Failed to invoke chunk load event (world={}, pos={}, newChunk={})", world, chunk.getPos(), newChunk, t);
          }
-@@ -48,7 +45,7 @@ public class LifecycleEventInvoker {
+@@ -48,7 +46,7 @@ public class LifecycleEventInvoker {
  
      public static void invokeChunkUnload(ServerWorld world, WorldChunk chunk) {
          try {
@@ -3185,7 +3455,7 @@ index f8d08658..7103863c 100644
          } catch (Throwable t) {
              LOGGER.error("Failed to invoke chunk unload event (world={}, pos={})", world, chunk.getPos(), t);
          }
-@@ -57,33 +54,11 @@ public class LifecycleEventInvoker {
+@@ -57,37 +55,17 @@ public class LifecycleEventInvoker {
      private static boolean cachedNeedsInvokeChunkLevelTypeChange = false;
  
      public static boolean needsInvokeChunkLevelTypeChange() {
@@ -3221,8 +3491,15 @@ index f8d08658..7103863c 100644
      }
  
      public static void invokeChunkTicketLevelUpdated(ServerWorld world, long pos, int oldTicketLevel, int newTicketLevel, @Nullable ChunkHolder chunkHolder) {
+-        // stub for neoforge
++        if (oldTicketLevel != newTicketLevel) {
++            NeoForge.EVENT_BUS.post(new ChunkTicketLevelUpdatedEvent(world, pos, oldTicketLevel, newTicketLevel, chunkHolder));
++        }
+     }
+ 
+ }
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDisk.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDisk.java
-index d1284c78..a1447e64 100644
+index 2bac3711..20453efd 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDisk.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDisk.java
 @@ -23,7 +23,6 @@ package com.ishland.c2me.rewrites.chunksystem.common.statuses;
@@ -3242,7 +3519,7 @@ index d1284c78..a1447e64 100644
  import org.jetbrains.annotations.NotNull;
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
-@@ -118,12 +119,14 @@ public class ReadFromDisk extends NewChunkStatus {
+@@ -119,12 +120,14 @@ public class ReadFromDisk extends NewChunkStatus {
  
                      try (var ignored = ThreadInstrumentation.getCurrent().begin(new ChunkTaskWork(context, this, true))) {
                          if (chunkSerializer.isPresent()) {
@@ -3258,7 +3535,7 @@ index d1284c78..a1447e64 100644
                          } else {
                              return createEmptyProtoChunk(context);
                          }
-@@ -210,7 +213,7 @@ public class ReadFromDisk extends NewChunkStatus {
+@@ -215,7 +218,7 @@ public class ReadFromDisk extends NewChunkStatus {
                              worldChunk.setLoadedToWorld(false);
                          }
  
@@ -3267,7 +3544,7 @@ index d1284c78..a1447e64 100644
                              LifecycleEventInvoker.invokeChunkUnload(((IThreadedAnvilChunkStorage) context.tacs()).getWorld(), worldChunk);
                          }
  
-@@ -261,7 +264,7 @@ public class ReadFromDisk extends NewChunkStatus {
+@@ -266,7 +269,7 @@ public class ReadFromDisk extends NewChunkStatus {
              return Single
                      .<Either<NbtCompound, byte[]>>fromCallable(() -> {
                          try (var ignored = ThreadInstrumentation.getCurrent().begin(new ChunkTaskWork(context, this, false))) {
@@ -3335,7 +3612,7 @@ index 9b0c6f4a..5c70e001 100644
                                  );
                              } finally {
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerAccessible.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerAccessible.java
-index 647eeedd..3269a5a7 100644
+index c8ea07f8..63a214df 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerAccessible.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerAccessible.java
 @@ -22,7 +22,6 @@
@@ -3459,13 +3736,13 @@ index 36aba0e6..13474648 100644
  import org.spongepowered.asm.mixin.Mixin;
 diff --git a/c2me-rewrites-chunk-system/src/main/resources/META-INF/neoforge.mods.toml b/c2me-rewrites-chunk-system/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..23b41ac3
+index 00000000..995bdc24
 --- /dev/null
 +++ b/c2me-rewrites-chunk-system/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -3475,7 +3752,7 @@ index 00000000..23b41ac3
 +modId="c2me_rewrites_chunk_system"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Rewrites/Chunk System)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''An alternative chunk system'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -3552,13 +3829,13 @@ index f6df05e6..c98bfd37 100644
 +}
 diff --git a/c2me-rewrites-chunkio/src/main/resources/META-INF/neoforge.mods.toml b/c2me-rewrites-chunkio/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..b2df9173
+index 00000000..800d4170
 --- /dev/null
 +++ b/c2me-rewrites-chunkio/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -3568,7 +3845,7 @@ index 00000000..b2df9173
 +modId="c2me_rewrites_chunkio"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Rewrites/Chunk IO)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''An alternative chunk IO system focused on overall throughput'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -3644,51 +3921,50 @@ index 2f384468..c718e14b 100644
 +    }
 +}
 diff --git a/c2me-server-utils/src/main/java/com/ishland/c2me/server/utils/common/C2MECommands.java b/c2me-server-utils/src/main/java/com/ishland/c2me/server/utils/common/C2MECommands.java
-index 605376ac..2701cd6b 100644
+index ed6a962d..5dccafb0 100644
 --- a/c2me-server-utils/src/main/java/com/ishland/c2me/server/utils/common/C2MECommands.java
 +++ b/c2me-server-utils/src/main/java/com/ishland/c2me/server/utils/common/C2MECommands.java
-@@ -25,7 +25,6 @@ import com.ishland.c2me.base.mixin.access.IThreadedAnvilChunkStorage;
- import com.ishland.c2me.notickvd.common.ChunkLevelManagerExtension;
+@@ -26,7 +26,6 @@ import com.ishland.c2me.notickvd.common.ChunkLevelManagerExtension;
  import com.mojang.brigadier.CommandDispatcher;
+ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
  import com.mojang.brigadier.context.CommandContext;
 -import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.command.permission.DefaultPermissionChecks;
  import net.minecraft.server.command.CommandManager;
  import net.minecraft.server.command.ServerCommandSource;
- import net.minecraft.server.world.ChunkLevelManager;
-@@ -43,15 +42,15 @@ public class C2MECommands {
-                                         .requires(unused -> com.ishland.c2me.notickvd.ModuleEntryPoint.enabled)
-                                         .executes(C2MECommands::noTickCommand)
-                         )
--                        .then(
--                                CommandManager.literal("debug")
--                                        .requires(unused -> FabricLoader.getInstance().isDevelopmentEnvironment())
--//                                        .then(
--//                                                CommandManager.literal("mobcaps")
--//                                                        .requires(unused -> com.ishland.c2me.notickvd.ModuleEntryPoint.enabled)
--//                                                        .executes(C2MECommands::mobcapsCommand)
--//                                        )
--                        )
-+//                        .then(
-+//                                CommandManager.literal("debug")
-+//                                        .requires(unused -> FabricLoader.getInstance().isDevelopmentEnvironment())
-+////                                        .then(
-+////                                                CommandManager.literal("mobcaps")
-+////                                                        .requires(unused -> com.ishland.c2me.notickvd.ModuleEntryPoint.enabled)
-+////                                                        .executes(C2MECommands::mobcapsCommand)
-+////                                        )
-+//                        )
-         );
+@@ -46,17 +45,17 @@ public class C2MECommands {
+                                     .executes(C2MECommands::noTickCommand)
+                     );
+         }
+-        if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
+-            builder
+-                    .then(
+-                            CommandManager.literal("debug")
++//        if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
++//            builder
++//                    .then(
++//                            CommandManager.literal("debug")
+ //                                        .then(
+ //                                                CommandManager.literal("mobcaps")
+ //                                                        .requires(unused -> com.ishland.c2me.notickvd.ModuleEntryPoint.enabled)
+ //                                                        .executes(C2MECommands::mobcapsCommand)
+ //                                        )
+-                    );
+-        }
++//                    );
++//        }
+         dispatcher.register(builder);
      }
  
 diff --git a/c2me-server-utils/src/main/resources/META-INF/neoforge.mods.toml b/c2me-server-utils/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..911f619f
+index 00000000..b2c95218
 --- /dev/null
 +++ b/c2me-server-utils/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -3698,7 +3974,7 @@ index 00000000..911f619f
 +modId="c2me_server_utils"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Server Utils)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Some server-side utilities'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -3791,13 +4067,13 @@ index 5afbac3e..96667236 100644
  }
 diff --git a/c2me-threading-lighting/src/main/resources/META-INF/neoforge.mods.toml b/c2me-threading-lighting/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..7f2b7d2b
+index 00000000..50a222df
 --- /dev/null
 +++ b/c2me-threading-lighting/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,33 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -3807,7 +4083,7 @@ index 00000000..7f2b7d2b
 +modId="c2me_threading_lighting"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine (Threading/Lighting)"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''Makes lighting onto its dedicated thread'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -3869,7 +4145,7 @@ index 3bbf7ad6..00000000
 -  }
 -}
 diff --git a/gradle.properties b/gradle.properties
-index 71507fba..8259ff08 100644
+index 7019af97..e5f95401 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -10,22 +10,23 @@ gradle-curseforge-publish.interop.neogradle=false
@@ -3880,12 +4156,12 @@ index 71507fba..8259ff08 100644
 +#fabric.loom.multiProjectOptimisation=true
  # Fabric Properties
  # check these on https://fabricmc.net/versions.html
- minecraft_version=26.3
- yarn_mappings=26.3+build.1
+ minecraft_version=26.4-rc-2
+ yarn_mappings=26.4-rc-2+build.1
 -loader_version=0.19.5
--fabric_version=0.158.2+26.3
+-fabric_version=0.169.2+26.4
 +# neoforge version, latest version can be found on https://projects.neoforged.net/neoforged/neoforge
-+forge_version=26.3.0.77
++forge_version=26.4.0-alpha.0+rc-2.20261208.015011
 +yarn_mappings_patch_neoforge_version=26.3+build.6
  # Mod Properties
  mod_version=0.4.2-alpha.0
@@ -3893,7 +4169,7 @@ index 71507fba..8259ff08 100644
 -archives_base_name=c2me-fabric
 +archives_base_name=c2me-neoforge
  # Publishing metadtaa
- curseforge_minecraft_versions=26.3
+ curseforge_minecraft_versions=26.1-snapshot
  # Java Dependencies
  async_util_version=0.1.0
 -night_config_version=3.6.5
@@ -3997,13 +4273,13 @@ index 7fa49134..78608558 100644
                          for (String unhandledTarget : (Set<String>) getUnhandledTargetsMethod.invoke(config)) {
 diff --git a/src/main/resources/META-INF/neoforge.mods.toml b/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..61f6c102
+index 00000000..f89fee53
 --- /dev/null
 +++ b/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,37 @@
 +modLoader="javafml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -4013,7 +4289,7 @@ index 00000000..61f6c102
 +modId="c2me"
 +version="${version}"
 +displayName="Concurrent Chunk Management Engine"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +description='''A NeoForge mod designed to improve the chunk performance of Minecraft.'''
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
@@ -4040,7 +4316,7 @@ index 00000000..61f6c102
 +side = "BOTH"
 diff --git a/src/main/resources/fabric.mod.json b/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 63527179..00000000
+index 9366d069..00000000
 --- a/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,42 +0,0 @@
@@ -4072,9 +4348,9 @@ index 63527179..00000000
 -    ]
 -  },
 -  "depends": {
--    "fabricloader": ">=0.18.3",
+-    "fabricloader": ">=0.19.5",
 -    "java": ">=25",
--    "minecraft": ">1.21.11",
+-    "minecraft": ">=26.4-rc.1",
 -    "c2me-base": "*"
 -  },
 -  "conflicts": {
@@ -4087,7 +4363,7 @@ index 63527179..00000000
 -  }
 -}
 diff --git a/tests/build.gradle b/tests/build.gradle
-index 64313f6b..42750571 100644
+index 5c3826b3..92b95022 100644
 --- a/tests/build.gradle
 +++ b/tests/build.gradle
 @@ -1,5 +1,5 @@
@@ -4105,7 +4381,7 @@ index 64313f6b..42750571 100644
      }
      loom {
          accessWidenerPath = project(":c2me-base").file("src/main/resources/c2me-base.accesswidener")
-@@ -38,8 +39,11 @@ allprojects {
+@@ -41,8 +42,11 @@ allprojects {
      }
      dependencies {
          minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -4119,7 +4395,7 @@ index 64313f6b..42750571 100644
          implementation "com.ibm.async:asyncutil:${async_util_version}"
  
          implementation platform("org.lwjgl:lwjgl-bom:${lwjgl_version}")
-@@ -49,7 +53,7 @@ allprojects {
+@@ -52,7 +56,7 @@ allprojects {
      processResources {
          inputs.property "version", version
  
@@ -4143,13 +4419,13 @@ index 3670ad4b..6b2d6e22 100644
              !getRootProject().getProjectDir().toPath().relativize(project.getBuildDir().toPath()).resolve("testServer").toFile().isDirectory()
 diff --git a/tests/c2me-test/src/main/resources/META-INF/neoforge.mods.toml b/tests/c2me-test/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..5c62edb0
+index 00000000..ef9fb38d
 --- /dev/null
 +++ b/tests/c2me-test/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,21 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -4158,7 +4434,7 @@ index 00000000..5c62edb0
 +[[mods]]
 +modId="c2me_testc2meserver"
 +version="${version}"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
 +
@@ -4304,13 +4580,13 @@ index 0ae55a03..00000000
 -}
 diff --git a/tests/test-mod/src/main/resources/META-INF/neoforge.mods.toml b/tests/test-mod/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
-index 00000000..c932203a
+index 00000000..1ba6bb77
 --- /dev/null
 +++ b/tests/test-mod/src/main/resources/META-INF/neoforge.mods.toml
 @@ -0,0 +1,24 @@
 +modLoader="lowcodefml"
 +loaderVersion="*"
-+license="MIT"
++license="LGPL-3.0-only"
 +issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
 +clientSideOnly = false
 +showAsResourcePack = false
@@ -4319,7 +4595,7 @@ index 00000000..c932203a
 +[[mods]]
 +modId="c2metests"
 +version="${version}"
-+logoFile="assets/c2me/icon.png"
++iconFile="assets/c2me/icon.png"
 +authors="RelativityMC, ishland"
 +displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
 +
