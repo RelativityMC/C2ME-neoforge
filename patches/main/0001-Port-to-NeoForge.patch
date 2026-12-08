@@ -5,7 +5,7 @@ Subject: [PATCH] Port to NeoForge
 
 
 diff --git a/build.gradle b/build.gradle
-index e2c98236..ef7f2df9 100644
+index e2c98236..cc2acb09 100644
 --- a/build.gradle
 +++ b/build.gradle
 @@ -59,7 +59,7 @@ configure(allprojects) {
@@ -34,22 +34,7 @@ index e2c98236..ef7f2df9 100644
          def lwjglCentral = mavenCentral {
              content {
                  includeGroup "org.lwjgl"
-@@ -104,6 +105,14 @@ allprojects {
-                 includeGroup "org.lwjgl"
-             }
-         }
-+        maven {
-+            name = "Maven for PR #3748" // https://github.com/neoforged/NeoForge/pull/3748
-+            url = uri("https://prmaven.neoforged.net/NeoForge/pr3748")
-+            content {
-+                includeModule("net.neoforged", "neoforge")
-+                includeModule("net.neoforged", "testframework")
-+            }
-+        }
-         if (project.hasProperty("maven_use_gpr")) {
-             maven {
-                 url = uri("https://maven.pkg.github.com/RelativityMC/yarn")
-@@ -142,23 +151,20 @@ allprojects {
+@@ -142,23 +143,20 @@ allprojects {
  configure (allprojects - project(":tests")) {
      if (project != project(":") && project.parent != project(":")) return
  
@@ -79,7 +64,7 @@ index e2c98236..ef7f2df9 100644
      remapJar {
          addNestedDependencies = true
      }
-@@ -195,7 +201,7 @@ configure (allprojects - project(":tests")) {
+@@ -195,7 +193,7 @@ configure (allprojects - project(":tests")) {
      processResources {
          inputs.property "version", version + "+" + minecraft_version
  
@@ -88,7 +73,7 @@ index e2c98236..ef7f2df9 100644
              expand "version": version + "+" + minecraft_version
          }
      }
-@@ -236,11 +242,11 @@ configure (allprojects - project(":tests")) {
+@@ -236,11 +234,11 @@ configure (allprojects - project(":tests")) {
  configure (allprojects - project(":tests")) {
      dependencies {
          implementation "com.ibm.async:asyncutil:${async_util_version}"
@@ -102,7 +87,7 @@ index e2c98236..ef7f2df9 100644
          api "com.ishland.flowsched:flowsched"
  
          // workaround loom issue for devlaunch
-@@ -255,11 +261,9 @@ configure (allprojects - project(":tests")) {
+@@ -255,11 +253,9 @@ configure (allprojects - project(":tests")) {
  
          if (project == rootProject) {
              include implementation("com.ibm.async:asyncutil:${async_util_version}")
@@ -115,7 +100,7 @@ index e2c98236..ef7f2df9 100644
              include "io.reactivex.rxjava3:rxjava:${rxjava_version}"
              include "org.reactivestreams:reactive-streams:${reactive_streams_version}"
              include implementation("com.github.ben-manes.caffeine:caffeine:${caffeine_version}")
-@@ -268,7 +272,6 @@ configure (allprojects - project(":tests")) {
+@@ -268,7 +264,6 @@ configure (allprojects - project(":tests")) {
          testImplementation platform("org.junit:junit-bom:${junit_version}")
          testImplementation 'org.junit.jupiter:junit-jupiter'
          testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -123,7 +108,7 @@ index e2c98236..ef7f2df9 100644
      }
  
      test {
-@@ -392,6 +395,7 @@ dependencies {
+@@ -392,6 +387,7 @@ dependencies {
  String getVersionSuffix() {
      def stdout = providers.exec {
          commandLine 'git', 'describe', '--tags', '--dirty', '--broken'
@@ -4145,7 +4130,7 @@ index 3bbf7ad6..00000000
 -  }
 -}
 diff --git a/gradle.properties b/gradle.properties
-index 7019af97..e5f95401 100644
+index 4af2b465..11da4d16 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -10,22 +10,23 @@ gradle-curseforge-publish.interop.neogradle=false
@@ -4156,12 +4141,12 @@ index 7019af97..e5f95401 100644
 +#fabric.loom.multiProjectOptimisation=true
  # Fabric Properties
  # check these on https://fabricmc.net/versions.html
- minecraft_version=26.4-rc-2
- yarn_mappings=26.4-rc-2+build.1
+ minecraft_version=26.4
+ yarn_mappings=26.4+build.1
 -loader_version=0.19.5
 -fabric_version=0.169.2+26.4
 +# neoforge version, latest version can be found on https://projects.neoforged.net/neoforged/neoforge
-+forge_version=26.4.0-alpha.0+rc-2.20261208.015011
++forge_version=26.4.0.0-beta
 +yarn_mappings_patch_neoforge_version=26.3+build.6
  # Mod Properties
  mod_version=0.4.2-alpha.0
@@ -4169,7 +4154,7 @@ index 7019af97..e5f95401 100644
 -archives_base_name=c2me-fabric
 +archives_base_name=c2me-neoforge
  # Publishing metadtaa
- curseforge_minecraft_versions=26.1-snapshot
+ curseforge_minecraft_versions=26.4
  # Java Dependencies
  async_util_version=0.1.0
 -night_config_version=3.6.5

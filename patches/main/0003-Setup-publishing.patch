@@ -5,10 +5,10 @@ Subject: [PATCH] Setup publishing
 
 
 diff --git a/build.gradle b/build.gradle
-index 543b905f..899fcb6a 100644
+index f21904c2..6c414956 100644
 --- a/build.gradle
 +++ b/build.gradle
-@@ -306,7 +306,7 @@ apply plugin: 'me.modmuss50.mod-publish-plugin'
+@@ -298,7 +298,7 @@ apply plugin: 'me.modmuss50.mod-publish-plugin'
  
  publishMods {
      changelog = ghaChangelog
@@ -17,7 +17,7 @@ index 543b905f..899fcb6a 100644
  
      def envDisplayName = System.getenv("OVERRIDE_DISPLAY_NAME")
      displayName = envDisplayName != null ? envDisplayName : (project.version + " devbuild for " + project.minecraft_version)
-@@ -338,7 +338,7 @@ publishMods {
+@@ -330,7 +330,7 @@ publishMods {
          if (findProject(":c2me-opts-accel-opencl") != null) {
              curseforge("curseforgeOpenCLAccel") {
                  from cfOptions
@@ -26,7 +26,7 @@ index 543b905f..899fcb6a 100644
                  projectId = "1563823"
                  requires("c2me")
                  optional("scalablelux")
-@@ -355,16 +355,16 @@ publishMods {
+@@ -347,16 +347,16 @@ publishMods {
          modrinth("modrinthBasePackage") {
              from mrOptions
              file = remapJar.archiveFile
