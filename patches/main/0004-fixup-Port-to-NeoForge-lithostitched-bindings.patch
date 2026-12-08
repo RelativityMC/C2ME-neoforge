@@ -5,10 +5,10 @@ Subject: [PATCH] fixup! Port to NeoForge: lithostitched bindings
 
 
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FNLBindings.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FNLBindings.java
-index aa8e55da..a4757056 100644
+index ce189526..9df29d4e 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FNLBindings.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FNLBindings.java
-@@ -24,7 +24,7 @@
+@@ -21,7 +21,7 @@
  
  package com.ishland.c2me.base.common.integration.lithostitched;
  
@@ -17,7 +17,7 @@ index aa8e55da..a4757056 100644
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -83,7 +83,7 @@ public class FNLBindings {
+@@ -80,7 +80,7 @@ public class FNLBindings {
          MethodHandle mh_mWarpTransformType3D = null;
          boolean available = false;
  
@@ -27,10 +27,10 @@ index aa8e55da..a4757056 100644
                  class_FastNoiseConfig = Class.forName("dev.worldgen.lithostitched.api.worldgen.densityfunction.fastnoise.FastNoiseConfig");
                  Class<?> class_FNL = Class.forName("dev.worldgen.lithostitched.api.worldgen.densityfunction.fastnoise.FNL");
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FastNoiseBindings.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FastNoiseBindings.java
-index 99d104e9..dd8c08b7 100644
+index cf6104a2..c49cd1ff 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FastNoiseBindings.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FastNoiseBindings.java
-@@ -24,9 +24,9 @@
+@@ -21,9 +21,9 @@
  
  package com.ishland.c2me.base.common.integration.lithostitched;
  
@@ -41,7 +41,7 @@ index 99d104e9..dd8c08b7 100644
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -60,7 +60,7 @@ public class FastNoiseBindings {
+@@ -57,7 +57,7 @@ public class FastNoiseBindings {
          MethodHandle mh_shiftZ = null;
          boolean available = false;
  

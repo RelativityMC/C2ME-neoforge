@@ -1,0 +1,241 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ishland <30385023+ishland@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 12:49:48 +0800
+Subject: [PATCH] fixup! Port to NeoForge license
+
+
+diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/util/HookCompatibility.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/util/HookCompatibility.java
+index 594ca1f3..959a90a1 100644
+--- a/c2me-base/src/main/java/com/ishland/c2me/base/common/util/HookCompatibility.java
++++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/util/HookCompatibility.java
+@@ -1,25 +1,22 @@
+ /*
+- * The MIT License (MIT)
++ * SPDX-License-Identifier: LGPL-3.0-only
++ *
++ * This file is a part of Concurrent Chunk Management Engine,
++ * a mod designed to improve the chunk performance of Minecraft.
+  *
+  * Copyright (c) 2021-2026 ishland
+  *
+- * Permission is hereby granted, free of charge, to any person obtaining a copy
+- * of this software and associated documentation files (the "Software"), to deal
+- * in the Software without restriction, including without limitation the rights
+- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+- * copies of the Software, and to permit persons to whom the Software is
+- * furnished to do so, subject to the following conditions:
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU Lesser General Public License as
++ * published by the Free Software Foundation, version 3 only.
+  *
+- * The above copyright notice and this permission notice shall be included in
+- * all copies or substantial portions of the Software.
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU Lesser General Public License for more details.
+  *
+- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+- * THE SOFTWARE.
++ * You should have received a copy of the GNU Lesser General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  */
+ 
+ package com.ishland.c2me.base.common.util;
+diff --git a/c2me-opts-chunk-access/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-chunk-access/src/main/resources/META-INF/neoforge.mods.toml
+index 31837d90..9194e94f 100644
+--- a/c2me-opts-chunk-access/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-opts-chunk-access/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/c2me-opts-chunkio/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-chunkio/src/main/resources/META-INF/neoforge.mods.toml
+index 050170a1..eade241f 100644
+--- a/c2me-opts-chunkio/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-opts-chunkio/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/c2me-opts-dfc/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-dfc/src/main/resources/META-INF/neoforge.mods.toml
+index dbc5b3e0..a59a0213 100644
+--- a/c2me-opts-dfc/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-opts-dfc/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/c2me-opts-math/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-math/src/main/resources/META-INF/neoforge.mods.toml
+index 1c7a171e..37d51dcc 100644
+--- a/c2me-opts-math/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-opts-math/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/c2me-opts-natives-math/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-natives-math/src/main/resources/META-INF/neoforge.mods.toml
+index d1a9d379..fe280b17 100644
+--- a/c2me-opts-natives-math/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-opts-natives-math/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/c2me-opts-scheduling/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-scheduling/src/main/resources/META-INF/neoforge.mods.toml
+index 820544db..49b0cc68 100644
+--- a/c2me-opts-scheduling/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-opts-scheduling/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/c2me-opts-worldgen-general/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-worldgen-general/src/main/resources/META-INF/neoforge.mods.toml
+index 8fd59a20..7199be28 100644
+--- a/c2me-opts-worldgen-general/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-opts-worldgen-general/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/c2me-opts-worldgen-vanilla/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-worldgen-vanilla/src/main/resources/META-INF/neoforge.mods.toml
+index 52b2ff17..63c021a0 100644
+--- a/c2me-opts-worldgen-vanilla/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-opts-worldgen-vanilla/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/c2me-rewrites-chunk-serializer/src/main/resources/META-INF/neoforge.mods.toml b/c2me-rewrites-chunk-serializer/src/main/resources/META-INF/neoforge.mods.toml
+index bed78e6b..d6f497dc 100644
+--- a/c2me-rewrites-chunk-serializer/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-rewrites-chunk-serializer/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="javafml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/c2me-rewrites-chunk-system/src/main/resources/META-INF/neoforge.mods.toml b/c2me-rewrites-chunk-system/src/main/resources/META-INF/neoforge.mods.toml
+index 94a775f2..995bdc24 100644
+--- a/c2me-rewrites-chunk-system/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-rewrites-chunk-system/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/c2me-rewrites-chunkio/src/main/resources/META-INF/neoforge.mods.toml b/c2me-rewrites-chunkio/src/main/resources/META-INF/neoforge.mods.toml
+index dc7d9cbf..800d4170 100644
+--- a/c2me-rewrites-chunkio/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-rewrites-chunkio/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/c2me-server-utils/src/main/resources/META-INF/neoforge.mods.toml b/c2me-server-utils/src/main/resources/META-INF/neoforge.mods.toml
+index 6fe1f4e2..b2c95218 100644
+--- a/c2me-server-utils/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-server-utils/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/c2me-threading-lighting/src/main/resources/META-INF/neoforge.mods.toml b/c2me-threading-lighting/src/main/resources/META-INF/neoforge.mods.toml
+index 41690bef..50a222df 100644
+--- a/c2me-threading-lighting/src/main/resources/META-INF/neoforge.mods.toml
++++ b/c2me-threading-lighting/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/src/main/resources/META-INF/neoforge.mods.toml b/src/main/resources/META-INF/neoforge.mods.toml
+index 0daeaa31..f89fee53 100644
+--- a/src/main/resources/META-INF/neoforge.mods.toml
++++ b/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="javafml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/tests/c2me-test/src/main/resources/META-INF/neoforge.mods.toml b/tests/c2me-test/src/main/resources/META-INF/neoforge.mods.toml
+index 026181b6..ef9fb38d 100644
+--- a/tests/c2me-test/src/main/resources/META-INF/neoforge.mods.toml
++++ b/tests/c2me-test/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false
+diff --git a/tests/test-mod/src/main/resources/META-INF/neoforge.mods.toml b/tests/test-mod/src/main/resources/META-INF/neoforge.mods.toml
+index 9c81b52c..1ba6bb77 100644
+--- a/tests/test-mod/src/main/resources/META-INF/neoforge.mods.toml
++++ b/tests/test-mod/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,6 +1,6 @@
+ modLoader="lowcodefml"
+ loaderVersion="*"
+-license="MIT"
++license="LGPL-3.0-only"
+ issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+ clientSideOnly = false
+ showAsResourcePack = false

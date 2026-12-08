@@ -5,10 +5,10 @@ Subject: [PATCH] Port to NeoForge
 
 
 diff --git a/build.gradle b/build.gradle
-index c17aba9a..37484d6c 100644
+index 1e3c2e73..354235f1 100644
 --- a/build.gradle
 +++ b/build.gradle
-@@ -58,7 +58,7 @@ configure(allprojects) {
+@@ -59,7 +59,7 @@ configure(allprojects) {
      }
  
      afterEvaluate {
@@ -17,7 +17,7 @@ index c17aba9a..37484d6c 100644
              afterEvaluate {
                  migrateMappings.configure {
                      outputDir = project.file("build/remappedSrc")
-@@ -81,7 +81,7 @@ base {
+@@ -82,7 +82,7 @@ base {
  clean.dependsOn gradle.includedBuild('FlowSched').task(':clean')
  
  allprojects {
@@ -26,7 +26,7 @@ index c17aba9a..37484d6c 100644
      repositories {
          maven {
              url = "https://repo.codemc.io/repository/relativitymc/"
-@@ -92,6 +92,7 @@ allprojects {
+@@ -93,6 +93,7 @@ allprojects {
                  includeGroup "com.github.bawnorton.mixinsquared"
              }
          }
@@ -34,7 +34,7 @@ index c17aba9a..37484d6c 100644
          def lwjglCentral = mavenCentral {
              content {
                  includeGroup "org.lwjgl"
-@@ -125,23 +126,20 @@ allprojects {
+@@ -132,23 +133,20 @@ allprojects {
  configure (allprojects - project(":tests")) {
      if (project != project(":") && project.parent != project(":")) return
  
@@ -64,7 +64,7 @@ index c17aba9a..37484d6c 100644
      remapJar {
          addNestedDependencies = true
      }
-@@ -174,7 +172,7 @@ configure (allprojects - project(":tests")) {
+@@ -181,7 +179,7 @@ configure (allprojects - project(":tests")) {
      processResources {
          inputs.property "version", version + "+" + minecraft_version
  
@@ -73,7 +73,7 @@ index c17aba9a..37484d6c 100644
              expand "version": version + "+" + minecraft_version
          }
      }
-@@ -215,11 +213,11 @@ configure (allprojects - project(":tests")) {
+@@ -222,11 +220,11 @@ configure (allprojects - project(":tests")) {
  configure (allprojects - project(":tests")) {
      dependencies {
          implementation "com.ibm.async:asyncutil:${async_util_version}"
@@ -87,7 +87,7 @@ index c17aba9a..37484d6c 100644
          api "com.ishland.flowsched:flowsched"
  
          // workaround loom issue for devlaunch
-@@ -234,11 +232,9 @@ configure (allprojects - project(":tests")) {
+@@ -241,11 +239,9 @@ configure (allprojects - project(":tests")) {
  
          if (project == rootProject) {
              include implementation("com.ibm.async:asyncutil:${async_util_version}")
@@ -100,7 +100,7 @@ index c17aba9a..37484d6c 100644
              include "io.reactivex.rxjava3:rxjava:${rxjava_version}"
              include "org.reactivestreams:reactive-streams:${reactive_streams_version}"
              include implementation("com.github.ben-manes.caffeine:caffeine:${caffeine_version}")
-@@ -247,7 +243,6 @@ configure (allprojects - project(":tests")) {
+@@ -254,7 +250,6 @@ configure (allprojects - project(":tests")) {
          testImplementation platform("org.junit:junit-bom:${junit_version}")
          testImplementation 'org.junit.jupiter:junit-jupiter'
          testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -108,7 +108,7 @@ index c17aba9a..37484d6c 100644
      }
  
      test {
-@@ -371,6 +366,7 @@ dependencies {
+@@ -378,6 +373,7 @@ dependencies {
  String getVersionSuffix() {
      def stdout = providers.exec {
          commandLine 'git', 'describe', '--tags', '--dirty', '--broken'
@@ -157,10 +157,10 @@ index bd953590..d8ba08a9 100644
 +    }
 +}
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/C2MEBaseMod.java b/c2me-base/src/main/java/com/ishland/c2me/base/C2MEBaseMod.java
-index cee699a1..15ce18f1 100644
+index f6708052..39a7ebee 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/C2MEBaseMod.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/C2MEBaseMod.java
-@@ -25,11 +25,19 @@
+@@ -22,11 +22,19 @@
  package com.ishland.c2me.base;
  
  import com.ishland.c2me.base.common.config.ConfigSystem;
@@ -185,10 +185,10 @@ index cee699a1..15ce18f1 100644
 +
  }
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/ModuleEntryPoint.java b/c2me-base/src/main/java/com/ishland/c2me/base/ModuleEntryPoint.java
-index 1ebd366b..15f9c334 100644
+index 334d5b87..520bc37d 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/ModuleEntryPoint.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/ModuleEntryPoint.java
-@@ -27,8 +27,8 @@ package com.ishland.c2me.base;
+@@ -24,8 +24,8 @@ package com.ishland.c2me.base;
  import com.ishland.c2me.base.common.config.ConfigSystem;
  import com.ishland.c2me.base.common.threadpriority.ThreadPriorityPresets;
  import io.netty.util.internal.PlatformDependent;
@@ -199,7 +199,7 @@ index 1ebd366b..15f9c334 100644
  import net.objecthunter.exp4j.ExpressionBuilder;
  import net.objecthunter.exp4j.function.Function;
  import org.slf4j.Logger;
-@@ -104,7 +104,7 @@ public class ModuleEntryPoint {
+@@ -101,7 +101,7 @@ public class ModuleEntryPoint {
                      """)
              .getEnum(
                      ThreadPriorityPresets.class,
@@ -208,7 +208,7 @@ index 1ebd366b..15f9c334 100644
                      ThreadPriorityPresets.LOWER
              );
  
-@@ -119,18 +119,6 @@ public class ModuleEntryPoint {
+@@ -126,18 +126,6 @@ public class ModuleEntryPoint {
                      """)
              .getBoolean(true, false);
  
@@ -227,7 +227,7 @@ index 1ebd366b..15f9c334 100644
      public static final int defaultParallelism;
  
      private static int fetchedCoreCount = -1;
-@@ -196,7 +184,7 @@ public class ModuleEntryPoint {
+@@ -203,7 +191,7 @@ public class ModuleEntryPoint {
                          .build()
                          .setVariable("is_windows", PlatformDependent.isWindows() ? 1 : 0)
                          .setVariable("is_j9vm", PlatformDependent.isJ9Jvm() ? 1 : 0)
@@ -237,10 +237,10 @@ index 1ebd366b..15f9c334 100644
                          .setVariable("cores", coreCount)
                          .setVariable("is_smt_probably_enabled", availableProcessors > coreCount ? 1 : 0)
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/TheMixinPlugin.java b/c2me-base/src/main/java/com/ishland/c2me/base/TheMixinPlugin.java
-index ddccf32e..0be7112a 100644
+index b73785c3..cd1d01e2 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/TheMixinPlugin.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/TheMixinPlugin.java
-@@ -38,9 +38,6 @@ public final class TheMixinPlugin extends ModuleMixinPlugin {
+@@ -35,9 +35,6 @@ public final class TheMixinPlugin extends ModuleMixinPlugin {
              return false;
          }
  
@@ -251,10 +251,10 @@ index ddccf32e..0be7112a 100644
              return C2MEConstants.ENABLE_EXPERIMENTAL_WARNINGS;
  
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/ModuleMixinPlugin.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/ModuleMixinPlugin.java
-index f21ae712..b09f4042 100644
+index 01baeee4..bf665ab4 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/common/ModuleMixinPlugin.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/ModuleMixinPlugin.java
-@@ -59,6 +59,9 @@ public class ModuleMixinPlugin implements IMixinConfigPlugin {
+@@ -56,6 +56,9 @@ public class ModuleMixinPlugin implements IMixinConfigPlugin {
              }
          } catch (Throwable t) {
              LOGGER.warn("Error loading module entrypoint: {}", targetClass, t);
@@ -265,10 +265,10 @@ index f21ae712..b09f4042 100644
          if (!isEnabled) {
              LOGGER.info("Disabling {}", mixinPackage);
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/config/ConfigSystem.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/config/ConfigSystem.java
-index 996e5284..30e3af97 100644
+index 61bc8aac..e24fc769 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/common/config/ConfigSystem.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/config/ConfigSystem.java
-@@ -27,11 +27,16 @@ package com.ishland.c2me.base.common.config;
+@@ -24,11 +24,16 @@ package com.ishland.c2me.base.common.config;
  import com.electronwill.nightconfig.core.CommentedConfig;
  import com.electronwill.nightconfig.core.file.CommentedFileConfig;
  import com.ishland.c2me.base.common.util.BooleanUtils;
@@ -290,7 +290,7 @@ index 996e5284..30e3af97 100644
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -47,7 +52,7 @@ public class ConfigSystem {
+@@ -44,7 +49,7 @@ public class ConfigSystem {
      private static final long CURRENT_CONFIG_VERSION = 3;
  
      private static final Supplier<CommentedFileConfig> configSupplier =
@@ -299,7 +299,7 @@ index 996e5284..30e3af97 100644
                      .preserveInsertionOrder()
                      .sync()
                      .build();
-@@ -122,14 +127,15 @@ public class ConfigSystem {
+@@ -119,14 +124,15 @@ public class ConfigSystem {
  
          public ConfigAccessor incompatibleMod(String modId, String predicate) {
              try {
@@ -321,7 +321,7 @@ index 996e5284..30e3af97 100644
                          disableConfigWithReason(reason);
                      }
                  }
-@@ -274,19 +280,20 @@ public class ConfigSystem {
+@@ -271,19 +277,20 @@ public class ConfigSystem {
          }
  
          private void findModDefinedIncompatibility() {
@@ -357,32 +357,29 @@ index 996e5284..30e3af97 100644
  
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/config/LateModStatuses.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/config/LateModStatuses.java
 deleted file mode 100644
-index ae2202d2..00000000
+index 9cb74975..00000000
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/common/config/LateModStatuses.java
 +++ /dev/null
-@@ -1,28 +0,0 @@
+@@ -1,25 +0,0 @@
 -/*
-- * The MIT License (MIT)
+- * SPDX-License-Identifier: LGPL-3.0-only
+- *
+- * This file is a part of Concurrent Chunk Management Engine,
+- * a mod designed to improve the chunk performance of Minecraft.
 - *
 - * Copyright (c) 2021-2026 ishland
 - *
-- * Permission is hereby granted, free of charge, to any person obtaining a copy
-- * of this software and associated documentation files (the "Software"), to deal
-- * in the Software without restriction, including without limitation the rights
-- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-- * copies of the Software, and to permit persons to whom the Software is
-- * furnished to do so, subject to the following conditions:
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU Lesser General Public License as
+- * published by the Free Software Foundation, version 3 only.
 - *
-- * The above copyright notice and this permission notice shall be included in
-- * all copies or substantial portions of the Software.
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU Lesser General Public License for more details.
 - *
-- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-- * THE SOFTWARE.
+- * You should have received a copy of the GNU Lesser General Public License
+- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 - */
 -
 -package com.ishland.c2me.base.common.config;
@@ -391,32 +388,29 @@ index ae2202d2..00000000
 -}
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/config/ModStatuses.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/config/ModStatuses.java
 deleted file mode 100644
-index f47af856..00000000
+index 976885d4..00000000
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/common/config/ModStatuses.java
 +++ /dev/null
-@@ -1,34 +0,0 @@
+@@ -1,31 +0,0 @@
 -/*
-- * The MIT License (MIT)
+- * SPDX-License-Identifier: LGPL-3.0-only
+- *
+- * This file is a part of Concurrent Chunk Management Engine,
+- * a mod designed to improve the chunk performance of Minecraft.
 - *
 - * Copyright (c) 2021-2026 ishland
 - *
-- * Permission is hereby granted, free of charge, to any person obtaining a copy
-- * of this software and associated documentation files (the "Software"), to deal
-- * in the Software without restriction, including without limitation the rights
-- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-- * copies of the Software, and to permit persons to whom the Software is
-- * furnished to do so, subject to the following conditions:
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU Lesser General Public License as
+- * published by the Free Software Foundation, version 3 only.
 - *
-- * The above copyright notice and this permission notice shall be included in
-- * all copies or substantial portions of the Software.
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU Lesser General Public License for more details.
 - *
-- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-- * THE SOFTWARE.
+- * You should have received a copy of the GNU Lesser General Public License
+- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 - */
 -
 -package com.ishland.c2me.base.common.config;
@@ -430,14 +424,14 @@ index f47af856..00000000
 -
 -}
 diff --git a/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/C2METestMod.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/network/ClientChannelRegisterPayloadEvent.java
-similarity index 72%
+similarity index 65%
 rename from tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/C2METestMod.java
 rename to c2me-base/src/main/java/com/ishland/c2me/base/common/network/ClientChannelRegisterPayloadEvent.java
-index 742ff149..201cf7b2 100644
+index b7720734..71b33fe0 100644
 --- a/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/C2METestMod.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/network/ClientChannelRegisterPayloadEvent.java
-@@ -22,14 +22,22 @@
-  * THE SOFTWARE.
+@@ -19,14 +19,22 @@
+  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
   */
  
 -package com.ishland.c2me.tests.testmod;
@@ -465,10 +459,10 @@ index 742ff149..201cf7b2 100644
      }
  }
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/network/ExtRenderDistance.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/network/ExtRenderDistance.java
-index 98604ae1..1d263057 100644
+index 40bca9f5..be46fc94 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/common/network/ExtRenderDistance.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/network/ExtRenderDistance.java
-@@ -25,23 +25,40 @@
+@@ -22,23 +22,40 @@
  package com.ishland.c2me.base.common.network;
  
  import com.ishland.c2me.base.common.C2MEConstants;
@@ -515,10 +509,10 @@ index 98604ae1..1d263057 100644
  
      public ExtRenderDistance(PacketByteBuf buf) {
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/registry/SerializerAccess.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/registry/SerializerAccess.java
-index d2255881..d3f4b5f6 100644
+index 205bd56e..cf828efc 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/common/registry/SerializerAccess.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/registry/SerializerAccess.java
-@@ -26,8 +26,6 @@ package com.ishland.c2me.base.common.registry;
+@@ -23,8 +23,6 @@ package com.ishland.c2me.base.common.registry;
  
  import com.ibm.asyncutil.util.Either;
  import net.minecraft.nbt.NbtCompound;
@@ -527,7 +521,7 @@ index d2255881..d3f4b5f6 100644
  import net.minecraft.world.chunk.SerializedChunk;
  
  /**
-@@ -35,7 +33,7 @@ import net.minecraft.world.chunk.SerializedChunk;
+@@ -32,7 +30,7 @@ import net.minecraft.world.chunk.SerializedChunk;
   */
  public class SerializerAccess {
  
@@ -536,7 +530,7 @@ index d2255881..d3f4b5f6 100644
  
      private static Serializer activeSerializer = null;
  
-@@ -55,7 +53,7 @@ public class SerializerAccess {
+@@ -52,7 +50,7 @@ public class SerializerAccess {
  
      public interface Serializer {
  
@@ -676,32 +670,29 @@ index 00000000..594ca1f3
 +}
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/mixin/access/fapi/IArrayBackedEvent.java b/c2me-base/src/main/java/com/ishland/c2me/base/mixin/access/fapi/IArrayBackedEvent.java
 deleted file mode 100644
-index b7bb8d1a..00000000
+index cbccde84..00000000
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/mixin/access/fapi/IArrayBackedEvent.java
 +++ /dev/null
-@@ -1,36 +0,0 @@
+@@ -1,33 +0,0 @@
 -/*
-- * The MIT License (MIT)
+- * SPDX-License-Identifier: LGPL-3.0-only
+- *
+- * This file is a part of Concurrent Chunk Management Engine,
+- * a mod designed to improve the chunk performance of Minecraft.
 - *
 - * Copyright (c) 2021-2026 ishland
 - *
-- * Permission is hereby granted, free of charge, to any person obtaining a copy
-- * of this software and associated documentation files (the "Software"), to deal
-- * in the Software without restriction, including without limitation the rights
-- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-- * copies of the Software, and to permit persons to whom the Software is
-- * furnished to do so, subject to the following conditions:
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU Lesser General Public License as
+- * published by the Free Software Foundation, version 3 only.
 - *
-- * The above copyright notice and this permission notice shall be included in
-- * all copies or substantial portions of the Software.
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU Lesser General Public License for more details.
 - *
-- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-- * THE SOFTWARE.
+- * You should have received a copy of the GNU Lesser General Public License
+- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 - */
 -
 -package com.ishland.c2me.base.mixin.access.fapi;
@@ -716,61 +707,61 @@ index b7bb8d1a..00000000
 -    T[] c2me$getHandlers();
 -
 -}
-diff --git a/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/fix/remapper_being_broken/MixinGeneralUtils.java b/c2me-base/src/main/java/com/ishland/c2me/base/mixin/network/MixinClientCommonNetworkHandler.java
-similarity index 51%
-rename from tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/fix/remapper_being_broken/MixinGeneralUtils.java
-rename to c2me-base/src/main/java/com/ishland/c2me/base/mixin/network/MixinClientCommonNetworkHandler.java
-index 022081e2..cc3d6d23 100644
---- a/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/fix/remapper_being_broken/MixinGeneralUtils.java
+diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/mixin/network/MixinClientCommonNetworkHandler.java b/c2me-base/src/main/java/com/ishland/c2me/base/mixin/network/MixinClientCommonNetworkHandler.java
+new file mode 100644
+index 00000000..f8fa43bc
+--- /dev/null
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/mixin/network/MixinClientCommonNetworkHandler.java
-@@ -22,28 +22,25 @@
-  * THE SOFTWARE.
-  */
- 
--package com.ishland.c2me.tests.testmod.mixin.fix.remapper_being_broken;
+@@ -0,0 +1,44 @@
++/*
++ * SPDX-License-Identifier: LGPL-3.0-only
++ *
++ * This file is a part of Concurrent Chunk Management Engine,
++ * a mod designed to improve the chunk performance of Minecraft.
++ *
++ * Copyright (c) 2021-2026 ishland
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU Lesser General Public License as
++ * published by the Free Software Foundation, version 3 only.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ */
++
 +package com.ishland.c2me.base.mixin.network;
- 
--import net.minecraft.enchantment.Enchantment;
--import net.minecraft.item.ItemStack;
--import org.spongepowered.asm.mixin.Dynamic;
++
 +import com.ishland.c2me.base.common.network.ClientChannelRegisterPayloadEvent;
 +import net.minecraft.client.network.ClientCommonNetworkHandler;
 +import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 +import net.neoforged.neoforge.common.NeoForge;
 +import net.neoforged.neoforge.network.payload.MinecraftRegisterPayload;
- import org.spongepowered.asm.mixin.Mixin;
--import org.spongepowered.asm.mixin.Pseudo;
- import org.spongepowered.asm.mixin.injection.At;
--import org.spongepowered.asm.mixin.injection.Redirect;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
 +import org.spongepowered.asm.mixin.injection.Inject;
 +import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
- 
--@Pseudo
--@Mixin(targets = "com.telepathicgrunt.repurposedstructures.utils.GeneralUtils")
--public class MixinGeneralUtils {
++
 +@Mixin(ClientCommonNetworkHandler.class)
 +public class MixinClientCommonNetworkHandler {
- 
--    @Dynamic
--    @Redirect(method = "lambda$enchantRandomly$2", at = @At(value = "INVOKE", target = "Lnet/minecraft/enchantment/Enchantment;isAcceptableItem(Lnet/minecraft/item/ItemStack;)Z"), remap = false)
--    private static boolean redirectIsAcceptableItem(Enchantment instance, ItemStack stack) {
--        try {
--            return instance.isAcceptableItem(stack);
--        } catch (Throwable t) {
--            System.err.println(t.getMessage());
--            return false;
++
 +    @Inject(method = "onCustomPayload(Lnet/minecraft/network/packet/s2c/common/CustomPayloadS2CPacket;)V", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/network/registration/NetworkRegistry;onMinecraftRegister(Lnet/minecraft/network/ClientConnection;Ljava/util/Set;)V", shift = At.Shift.AFTER))
 +    private void onCustomPayloadMinecraftRegister(CustomPayloadS2CPacket packet, CallbackInfo ci) {
 +        if (packet.payload() instanceof MinecraftRegisterPayload minecraftRegisterPayload) {
 +            NeoForge.EVENT_BUS.post(new ClientChannelRegisterPayloadEvent(minecraftRegisterPayload.newChannels()));
-         }
-     }
- 
++        }
++    }
++
++}
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/mixin/report/MixinDedicatedServerWatchdog.java b/c2me-base/src/main/java/com/ishland/c2me/base/mixin/report/MixinDedicatedServerWatchdog.java
-index 39e25a46..e7a7e158 100644
+index 44e37c8a..52ea1388 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/mixin/report/MixinDedicatedServerWatchdog.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/mixin/report/MixinDedicatedServerWatchdog.java
-@@ -46,8 +46,8 @@ public class MixinDedicatedServerWatchdog {
+@@ -43,8 +43,8 @@ public class MixinDedicatedServerWatchdog {
  
      @Shadow @Final private static Logger LOGGER;
  
@@ -781,7 +772,7 @@ index 39e25a46..e7a7e158 100644
          String state = null;
          try {
              state = ThreadInstrumentation.printState(threadInfo);
-@@ -59,8 +59,8 @@ public class MixinDedicatedServerWatchdog {
+@@ -56,8 +56,8 @@ public class MixinDedicatedServerWatchdog {
          }
      }
  
@@ -825,10 +816,10 @@ index 00000000..76bac433
 +ordering = "NONE"
 +side = "BOTH"
 diff --git a/c2me-base/src/main/resources/c2me-base.mixins.json b/c2me-base/src/main/resources/c2me-base.mixins.json
-index 8bff3a7e..8dcc3ff7 100644
+index e4e9291b..30ecd7d7 100644
 --- a/c2me-base/src/main/resources/c2me-base.mixins.json
 +++ b/c2me-base/src/main/resources/c2me-base.mixins.json
-@@ -66,16 +66,16 @@
+@@ -67,16 +67,16 @@
      "access.IXoroshiro128PlusPlusRandomDeriver",
      "access.IXoroshiro128PlusPlusRandomImpl",
      "access.IXoroshiro128PlusPlusRandomSplitter",
@@ -864,7 +855,7 @@ index ba7b34b5..27b2734c 100644
    ],
 diff --git a/c2me-base/src/main/resources/fabric.mod.json b/c2me-base/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 8feffc9a..00000000
+index c5fb6a1c..00000000
 --- a/c2me-base/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,38 +0,0 @@
@@ -899,7 +890,7 @@ index 8feffc9a..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -938,10 +929,10 @@ index b8d867b3..e1f72a97 100644
  }
  
 diff --git a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/ClientExtNetworking.java b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/ClientExtNetworking.java
-index 249ddf4b..35438e76 100644
+index f5f3b77f..8fe65962 100644
 --- a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/ClientExtNetworking.java
 +++ b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/ClientExtNetworking.java
-@@ -24,11 +24,16 @@
+@@ -21,11 +21,16 @@
  
  package com.ishland.c2me.client.uncapvd.common;
  
@@ -961,7 +952,7 @@ index 249ddf4b..35438e76 100644
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -38,19 +43,21 @@ public class ClientExtNetworking {
+@@ -35,19 +40,21 @@ public class ClientExtNetworking {
  
      public static final Logger LOGGER = LoggerFactory.getLogger("C2ME ClientExtNetworking");
  
@@ -989,7 +980,7 @@ index 249ddf4b..35438e76 100644
              return;
          }
      }
-@@ -63,10 +70,10 @@ public class ClientExtNetworking {
+@@ -60,10 +67,10 @@ public class ClientExtNetworking {
          }
      }
  
@@ -1005,10 +996,10 @@ index 249ddf4b..35438e76 100644
                      LOGGER.info("Joined server with {} support", ExtRenderDistance.ID.id());
                      MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().options.sendClientSettings());
 diff --git a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/Config.java b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/Config.java
-index 8ef59270..95ecbaca 100644
+index aeb9568d..af5e864c 100644
 --- a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/Config.java
 +++ b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/Config.java
-@@ -26,7 +26,6 @@ package com.ishland.c2me.client.uncapvd.common;
+@@ -23,7 +23,6 @@ package com.ishland.c2me.client.uncapvd.common;
  
  import com.ishland.c2me.base.common.C2MEConstants;
  import com.ishland.c2me.base.common.config.ConfigSystem;
@@ -1016,7 +1007,7 @@ index 8ef59270..95ecbaca 100644
  import io.netty.util.internal.PlatformDependent;
  
  public class Config {
-@@ -42,10 +41,8 @@ public class Config {
+@@ -39,10 +38,8 @@ public class Config {
                      Enable client-side support for extended render distance protocol (c2me:%s)
                      This allows requesting render distances higher than 127 chunks from the server
                      
@@ -1029,10 +1020,10 @@ index 8ef59270..95ecbaca 100644
  
      private static int getDefaultMaxVD() {
 diff --git a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/UncapVDInitializer.java b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/UncapVDInitializer.java
-index 5758ec4f..41f4fc1a 100644
+index 2e77219f..70eb1ef5 100644
 --- a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/UncapVDInitializer.java
 +++ b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/UncapVDInitializer.java
-@@ -24,16 +24,17 @@
+@@ -21,16 +21,17 @@
  
  package com.ishland.c2me.client.uncapvd.common;
  
@@ -1058,10 +1049,10 @@ index 5758ec4f..41f4fc1a 100644
      }
  
 diff --git a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/mixin/MixinGameOptions.java b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/mixin/MixinGameOptions.java
-index 9746c532..18972238 100644
+index 6995abc2..f48dc437 100644
 --- a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/mixin/MixinGameOptions.java
 +++ b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/mixin/MixinGameOptions.java
-@@ -24,7 +24,6 @@
+@@ -21,7 +21,6 @@
  
  package com.ishland.c2me.client.uncapvd.mixin;
  
@@ -1069,7 +1060,7 @@ index 9746c532..18972238 100644
  import com.ishland.c2me.client.uncapvd.common.ClientExtNetworking;
  import com.ishland.c2me.client.uncapvd.common.Config;
  import net.minecraft.client.MinecraftClient;
-@@ -57,9 +56,8 @@ public abstract class MixinGameOptions {
+@@ -54,9 +53,8 @@ public abstract class MixinGameOptions {
      @Inject(method = "sendClientSettings", at = @At("HEAD"))
      private void beforeSendSettings(CallbackInfo ci) {
          if (!Config.enableExtRenderDistanceProtocol) return;
@@ -1125,7 +1116,7 @@ index 00000000..2289abcf
 +
 diff --git a/c2me-client-uncapvd/src/main/resources/fabric.mod.json b/c2me-client-uncapvd/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index c10d8301..00000000
+index e2886545..00000000
 --- a/c2me-client-uncapvd/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,41 +0,0 @@
@@ -1163,7 +1154,7 @@ index c10d8301..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -1226,7 +1217,7 @@ index 00000000..3f3101f2
 +side = "BOTH"
 diff --git a/c2me-fixes-chunkio-threading-issues/src/main/resources/fabric.mod.json b/c2me-fixes-chunkio-threading-issues/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 125cafc6..00000000
+index ced70c7c..00000000
 --- a/c2me-fixes-chunkio-threading-issues/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -1256,7 +1247,7 @@ index 125cafc6..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -1319,7 +1310,7 @@ index 00000000..317ba9cd
 +side = "BOTH"
 diff --git a/c2me-fixes-general-threading-issues/src/main/resources/fabric.mod.json b/c2me-fixes-general-threading-issues/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index d9261cbf..00000000
+index 7cb5fe3a..00000000
 --- a/c2me-fixes-general-threading-issues/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -1349,7 +1340,7 @@ index d9261cbf..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -1372,10 +1363,10 @@ index 11104c69..4ac10b14 100644
 +    }
 +}
 diff --git a/c2me-fixes-worldgen-threading-issues/src/main/java/com/ishland/c2me/fixes/worldgen/threading_issues/common/debug/SMAPSourceDebugExtension.java b/c2me-fixes-worldgen-threading-issues/src/main/java/com/ishland/c2me/fixes/worldgen/threading_issues/common/debug/SMAPSourceDebugExtension.java
-index 8ce6251d..b00b075c 100644
+index 90061b6c..ded24b71 100644
 --- a/c2me-fixes-worldgen-threading-issues/src/main/java/com/ishland/c2me/fixes/worldgen/threading_issues/common/debug/SMAPSourceDebugExtension.java
 +++ b/c2me-fixes-worldgen-threading-issues/src/main/java/com/ishland/c2me/fixes/worldgen/threading_issues/common/debug/SMAPSourceDebugExtension.java
-@@ -24,7 +24,8 @@
+@@ -21,7 +21,8 @@
  package com.ishland.c2me.fixes.worldgen.threading_issues.common.debug;
  
  import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
@@ -1385,7 +1376,7 @@ index 8ce6251d..b00b075c 100644
  import org.jetbrains.annotations.Nullable;
  import org.objectweb.asm.tree.ClassNode;
  import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
-@@ -172,7 +173,7 @@ public class SMAPSourceDebugExtension {
+@@ -169,7 +170,7 @@ public class SMAPSourceDebugExtension {
              return null;
          }
          if (path == null) return null;
@@ -1442,7 +1433,7 @@ index 00000000..78b78291
 +side = "BOTH"
 diff --git a/c2me-fixes-worldgen-threading-issues/src/main/resources/fabric.mod.json b/c2me-fixes-worldgen-threading-issues/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index d2ab63d0..00000000
+index 4ff6e953..00000000
 --- a/c2me-fixes-worldgen-threading-issues/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,34 +0,0 @@
@@ -1473,7 +1464,7 @@ index d2ab63d0..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -1536,7 +1527,7 @@ index 00000000..c131913b
 +side = "BOTH"
 diff --git a/c2me-fixes-worldgen-vanilla-bugs/src/main/resources/fabric.mod.json b/c2me-fixes-worldgen-vanilla-bugs/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index f8c7fb82..00000000
+index 63dafbd5..00000000
 --- a/c2me-fixes-worldgen-vanilla-bugs/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -1566,7 +1557,7 @@ index f8c7fb82..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -1591,10 +1582,10 @@ index 6d46744f..1e4ca266 100644
 +    }
 +}
 diff --git a/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/common/Config.java b/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/common/Config.java
-index 8e62e322..6dca91fe 100644
+index cdbc6613..cf030c2d 100644
 --- a/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/common/Config.java
 +++ b/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/common/Config.java
-@@ -27,7 +27,6 @@ package com.ishland.c2me.notickvd.common;
+@@ -24,7 +24,6 @@ package com.ishland.c2me.notickvd.common;
  import com.ishland.c2me.base.common.C2MEConstants;
  import com.ishland.c2me.base.common.GlobalExecutors;
  import com.ishland.c2me.base.common.config.ConfigSystem;
@@ -1602,7 +1593,7 @@ index 8e62e322..6dca91fe 100644
  
  public class Config {
  
-@@ -42,9 +41,7 @@ public class Config {
+@@ -39,9 +38,7 @@ public class Config {
              .comment("""
                      Enable server-side support for extended render distance protocol (c2me:%s)
                      This allows requesting render distances higher than 127 chunks from the server
@@ -1614,10 +1605,10 @@ index 8e62e322..6dca91fe 100644
  
      public static final boolean ensureChunkCorrectness = new ConfigSystem.ConfigAccessor()
 diff --git a/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/common/NoTickVDInitializer.java b/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/common/NoTickVDInitializer.java
-index dddb15e1..c03c1b66 100644
+index cba94820..63ba0c48 100644
 --- a/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/common/NoTickVDInitializer.java
 +++ b/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/common/NoTickVDInitializer.java
-@@ -24,15 +24,19 @@
+@@ -21,15 +21,19 @@
  
  package com.ishland.c2me.notickvd.common;
  
@@ -1645,10 +1636,10 @@ index dddb15e1..c03c1b66 100644
 +
  }
 diff --git a/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/common/ServerExtNetworking.java b/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/common/ServerExtNetworking.java
-index dfe5bb50..107df98e 100644
+index 3004a8f0..f676f699 100644
 --- a/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/common/ServerExtNetworking.java
 +++ b/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/common/ServerExtNetworking.java
-@@ -25,23 +25,17 @@
+@@ -22,23 +22,17 @@
  package com.ishland.c2me.notickvd.common;
  
  import com.ishland.c2me.base.common.network.ExtRenderDistance;
@@ -1681,10 +1672,10 @@ index dfe5bb50..107df98e 100644
  
  }
 diff --git a/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/mixin/MixinWorld.java b/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/mixin/MixinWorld.java
-index 9a2de54f..a99bc705 100644
+index 3245558d..31bd5f9b 100644
 --- a/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/mixin/MixinWorld.java
 +++ b/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/mixin/MixinWorld.java
-@@ -37,7 +37,7 @@ public class MixinWorld {
+@@ -34,7 +34,7 @@ public class MixinWorld {
  
      @Shadow @Final public boolean isClient;
  
@@ -1694,10 +1685,10 @@ index 9a2de54f..a99bc705 100644
          return levelType.ordinal() > ChunkLevelType.FULL.ordinal() ? ChunkLevelType.FULL : levelType;
      }
 diff --git a/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/mixin/ext_render_distance/MixinServerPlayNetworkHandler.java b/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/mixin/ext_render_distance/MixinServerPlayNetworkHandler.java
-index cf1fc8cb..97e6037f 100644
+index 0ebb2d40..a5238cea 100644
 --- a/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/mixin/ext_render_distance/MixinServerPlayNetworkHandler.java
 +++ b/c2me-notickvd/src/main/java/com/ishland/c2me/notickvd/mixin/ext_render_distance/MixinServerPlayNetworkHandler.java
-@@ -28,10 +28,11 @@ import com.ishland.c2me.base.mixin.access.ISyncedClientOptions;
+@@ -25,10 +25,11 @@ import com.ishland.c2me.base.mixin.access.ISyncedClientOptions;
  import com.ishland.c2me.notickvd.common.IRenderDistanceOverride;
  import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
  import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -1710,7 +1701,7 @@ index cf1fc8cb..97e6037f 100644
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.Shadow;
  import org.spongepowered.asm.mixin.Unique;
-@@ -41,6 +42,7 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -38,6 +39,7 @@ import org.spongepowered.asm.mixin.injection.At;
  public class MixinServerPlayNetworkHandler implements IRenderDistanceOverride {
  
      @Shadow public ServerPlayerEntity player;
@@ -1718,7 +1709,7 @@ index cf1fc8cb..97e6037f 100644
      @Unique
      private boolean c2me_notickvd$hasRenderDistanceOverride = false;
  
-@@ -52,9 +54,7 @@ public class MixinServerPlayNetworkHandler implements IRenderDistanceOverride {
+@@ -49,9 +51,7 @@ public class MixinServerPlayNetworkHandler implements IRenderDistanceOverride {
              ((ISyncedClientOptions) (Object) clientOptions).setViewDistance(renderDistance);
              this.player.setClientOptions(clientOptions);
          }
@@ -1729,7 +1720,7 @@ index cf1fc8cb..97e6037f 100644
      }
  
      @WrapOperation(method = "onClientOptions", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerPlayerEntity;setClientOptions(Lnet/minecraft/network/packet/c2s/common/SyncedClientOptions;)V"))
-@@ -62,9 +62,7 @@ public class MixinServerPlayNetworkHandler implements IRenderDistanceOverride {
+@@ -59,9 +59,7 @@ public class MixinServerPlayNetworkHandler implements IRenderDistanceOverride {
          if (c2me_notickvd$hasRenderDistanceOverride) {
              ((ISyncedClientOptions) (Object) clientOptions).setViewDistance(instance.getClientOptions().viewDistance()); // keep the original view distance
          }
@@ -1781,7 +1772,7 @@ index 00000000..3767cb79
 +side = "BOTH"
 diff --git a/c2me-notickvd/src/main/resources/fabric.mod.json b/c2me-notickvd/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 08b8e676..00000000
+index 9781e2e4..00000000
 --- a/c2me-notickvd/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,39 +0,0 @@
@@ -1817,7 +1808,7 @@ index 08b8e676..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -1964,10 +1955,10 @@ index 11104c69..cf6491e9 100644
 +    }
 +}
 diff --git a/c2me-opts-allocs/src/main/java/com/ishland/c2me/opts/allocs/MixinPlugin.java b/c2me-opts-allocs/src/main/java/com/ishland/c2me/opts/allocs/MixinPlugin.java
-index fcd612d8..441428cb 100644
+index e2e5efcc..a3e4896f 100644
 --- a/c2me-opts-allocs/src/main/java/com/ishland/c2me/opts/allocs/MixinPlugin.java
 +++ b/c2me-opts-allocs/src/main/java/com/ishland/c2me/opts/allocs/MixinPlugin.java
-@@ -25,7 +25,6 @@
+@@ -22,7 +22,6 @@
  package com.ishland.c2me.opts.allocs;
  
  import com.ishland.c2me.base.common.ModuleMixinPlugin;
@@ -1975,7 +1966,7 @@ index fcd612d8..441428cb 100644
  import org.objectweb.asm.tree.ClassNode;
  import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  
-@@ -35,14 +34,14 @@ public class MixinPlugin extends ModuleMixinPlugin {
+@@ -32,14 +31,14 @@ public class MixinPlugin extends ModuleMixinPlugin {
      public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
          if (!super.shouldApplyMixin(targetClassName, mixinClassName)) return false;
  
@@ -1999,10 +1990,10 @@ index fcd612d8..441428cb 100644
          return true;
      }
 diff --git a/c2me-opts-allocs/src/main/java/com/ishland/c2me/opts/allocs/mixin/MixinNbtCompound1.java b/c2me-opts-allocs/src/main/java/com/ishland/c2me/opts/allocs/mixin/MixinNbtCompound1.java
-index 86d308b0..f816c37e 100644
+index dc3448d8..c0382891 100644
 --- a/c2me-opts-allocs/src/main/java/com/ishland/c2me/opts/allocs/mixin/MixinNbtCompound1.java
 +++ b/c2me-opts-allocs/src/main/java/com/ishland/c2me/opts/allocs/mixin/MixinNbtCompound1.java
-@@ -28,6 +28,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+@@ -25,6 +25,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
  import net.minecraft.nbt.NbtCompound;
  import net.minecraft.nbt.NbtElement;
  import net.minecraft.nbt.NbtType;
@@ -2010,7 +2001,7 @@ index 86d308b0..f816c37e 100644
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.ModifyVariable;
-@@ -36,7 +37,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
+@@ -33,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  import java.util.HashMap;
  import java.util.Map;
  
@@ -2073,7 +2064,7 @@ index 9f7f560a..6340b13b 100644
      "object_pooling_caching.MixinChunkGenerator",
 diff --git a/c2me-opts-allocs/src/main/resources/fabric.mod.json b/c2me-opts-allocs/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index cb2dcf73..00000000
+index 46f21de2..00000000
 --- a/c2me-opts-allocs/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -2103,7 +2094,7 @@ index cb2dcf73..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -2205,7 +2196,7 @@ index 00000000..4bafcc83
 +side = "BOTH"
 diff --git a/c2me-opts-chunkio/src/main/resources/fabric.mod.json b/c2me-opts-chunkio/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 9dd0f4b3..00000000
+index 01fb48fe..00000000
 --- a/c2me-opts-chunkio/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -2235,7 +2226,7 @@ index 9dd0f4b3..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -2345,7 +2336,7 @@ index 00000000..aa7ae047
 +side = "BOTH"
 diff --git a/c2me-opts-dfc/src/main/resources/fabric.mod.json b/c2me-opts-dfc/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index a675d2c6..00000000
+index 8fe88019..00000000
 --- a/c2me-opts-dfc/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -2375,7 +2366,7 @@ index a675d2c6..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -2438,7 +2429,7 @@ index 00000000..9361ea12
 +side = "BOTH"
 diff --git a/c2me-opts-math/src/main/resources/fabric.mod.json b/c2me-opts-math/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 9889ea15..00000000
+index d9822b75..00000000
 --- a/c2me-opts-math/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -2468,7 +2459,7 @@ index 9889ea15..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -2535,7 +2526,7 @@ index 00000000..bd468fa7
 +side = "BOTH"
 diff --git a/c2me-opts-natives-math/src/main/resources/fabric.mod.json b/c2me-opts-natives-math/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 0fa5e026..00000000
+index eddecb45..00000000
 --- a/c2me-opts-natives-math/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -2565,7 +2556,7 @@ index 0fa5e026..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -2628,7 +2619,7 @@ index 00000000..b0a8f1d7
 +side = "BOTH"
 diff --git a/c2me-opts-scheduling/src/main/resources/fabric.mod.json b/c2me-opts-scheduling/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 449b2905..00000000
+index 18c2f788..00000000
 --- a/c2me-opts-scheduling/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -2658,7 +2649,7 @@ index 449b2905..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -2736,7 +2727,7 @@ index 00000000..1bef8012
 +side = "BOTH"
 diff --git a/c2me-opts-worldgen-general/src/main/resources/fabric.mod.json b/c2me-opts-worldgen-general/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 3bda5df6..00000000
+index 4c8a46a4..00000000
 --- a/c2me-opts-worldgen-general/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -2766,7 +2757,7 @@ index 3bda5df6..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -2789,10 +2780,10 @@ index 63e5432f..a03ce5fe 100644
 +    }
 +}
 diff --git a/c2me-opts-worldgen-vanilla/src/main/java/com/ishland/c2me/opts/worldgen/vanilla/mixin/structure_weight_sampler/MixinStructureWeightSampler.java b/c2me-opts-worldgen-vanilla/src/main/java/com/ishland/c2me/opts/worldgen/vanilla/mixin/structure_weight_sampler/MixinStructureWeightSampler.java
-index 9e7a6946..2d1acdec 100644
+index 18bc167b..7dcfb029 100644
 --- a/c2me-opts-worldgen-vanilla/src/main/java/com/ishland/c2me/opts/worldgen/vanilla/mixin/structure_weight_sampler/MixinStructureWeightSampler.java
 +++ b/c2me-opts-worldgen-vanilla/src/main/java/com/ishland/c2me/opts/worldgen/vanilla/mixin/structure_weight_sampler/MixinStructureWeightSampler.java
-@@ -40,9 +40,9 @@ import java.util.List;
+@@ -37,9 +37,9 @@ import java.util.List;
  @Mixin(StructureWeightSampler.class)
  public abstract class MixinStructureWeightSampler {
  
@@ -2852,7 +2843,7 @@ index 00000000..83d9bdd1
 +side = "BOTH"
 diff --git a/c2me-opts-worldgen-vanilla/src/main/resources/fabric.mod.json b/c2me-opts-worldgen-vanilla/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 0e1acdf9..00000000
+index a8eccb33..00000000
 --- a/c2me-opts-worldgen-vanilla/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,34 +0,0 @@
@@ -2883,7 +2874,7 @@ index 0e1acdf9..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -2909,10 +2900,10 @@ index 748a5aca..08ee08a5 100644
 +    }
 +}
 diff --git a/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/ModuleEntryPoint.java b/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/ModuleEntryPoint.java
-index 1596033a..0fbda825 100644
+index 31ca37ad..817cd001 100644
 --- a/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/ModuleEntryPoint.java
 +++ b/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/ModuleEntryPoint.java
-@@ -40,7 +40,6 @@ public final class ModuleEntryPoint {
+@@ -37,7 +37,6 @@ public final class ModuleEntryPoint {
                      Whether to use the fast reduced allocation chunk serializer
                      (may cause incompatibility with other mods)
                      """)
@@ -2921,10 +2912,10 @@ index 1596033a..0fbda825 100644
  
  }
 diff --git a/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/TheMod.java b/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/TheMod.java
-index 5c7b2586..5ecef3c3 100644
+index 71a30886..2b083986 100644
 --- a/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/TheMod.java
 +++ b/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/TheMod.java
-@@ -30,12 +30,16 @@ import com.ishland.c2me.rewrites.chunk_serializer.common.ChunkDataSerializer;
+@@ -27,12 +27,16 @@ import com.ishland.c2me.rewrites.chunk_serializer.common.ChunkDataSerializer;
  import com.ishland.c2me.rewrites.chunk_serializer.common.NbtWriter;
  import com.ishland.c2me.rewrites.chunk_serializer.common.utils.ValidationUtils;
  import net.minecraft.nbt.NbtElement;
@@ -2945,7 +2936,7 @@ index 5c7b2586..5ecef3c3 100644
                  NbtWriter nbtWriter = new NbtWriter();
                  nbtWriter.start(NbtElement.COMPOUND_TYPE);
                  ChunkDataSerializer.write(serializable, nbtWriter);
-@@ -44,7 +48,11 @@ public class TheMod implements net.fabricmc.api.ModInitializer {
+@@ -41,7 +45,11 @@ public class TheMod implements net.fabricmc.api.ModInitializer {
                  nbtWriter.release();
                  ValidationUtils.validateNbt(data);
                  return Either.right(data);
@@ -2958,10 +2949,10 @@ index 5c7b2586..5ecef3c3 100644
 +
  }
 diff --git a/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/common/ChunkDataSerializer.java b/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/common/ChunkDataSerializer.java
-index 08b0e3e0..70b1c471 100644
+index 7891926b..fc70003e 100644
 --- a/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/common/ChunkDataSerializer.java
 +++ b/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/common/ChunkDataSerializer.java
-@@ -31,7 +31,6 @@ import com.ishland.c2me.base.mixin.access.IStructureStart;
+@@ -28,7 +28,6 @@ import com.ishland.c2me.base.mixin.access.IStructureStart;
  import com.mojang.serialization.Codec;
  import it.unimi.dsi.fastutil.longs.LongSet;
  import it.unimi.dsi.fastutil.shorts.ShortList;
@@ -2970,10 +2961,10 @@ index 08b0e3e0..70b1c471 100644
  import net.minecraft.block.Block;
  import net.minecraft.block.BlockState;
 diff --git a/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/mixin/MixinThreadedAnvilChunkStorage.java b/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/mixin/MixinThreadedAnvilChunkStorage.java
-index ec9a24bb..cbfa0654 100644
+index 41dea5f7..58124acd 100644
 --- a/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/mixin/MixinThreadedAnvilChunkStorage.java
 +++ b/c2me-rewrites-chunk-serializer/src/main/java/com/ishland/c2me/rewrites/chunk_serializer/mixin/MixinThreadedAnvilChunkStorage.java
-@@ -47,6 +47,8 @@ import net.minecraft.world.chunk.SerializedChunk;
+@@ -44,6 +44,8 @@ import net.minecraft.world.chunk.SerializedChunk;
  import net.minecraft.world.poi.PointOfInterestStorage;
  import net.minecraft.world.storage.StorageKey;
  import net.minecraft.world.storage.VersionedChunkStorage;
@@ -2982,7 +2973,7 @@ index ec9a24bb..cbfa0654 100644
  import org.jetbrains.annotations.Nullable;
  import org.slf4j.Logger;
  import org.spongepowered.asm.mixin.Final;
-@@ -118,6 +120,7 @@ public abstract class MixinThreadedAnvilChunkStorage extends VersionedChunkStora
+@@ -115,6 +117,7 @@ public abstract class MixinThreadedAnvilChunkStorage extends VersionedChunkStora
  
              this.chunksBeingSavedCount.incrementAndGet();
              SerializedChunk chunkSerializer = SerializedChunk.fromChunk(this.world, chunk);
@@ -3031,7 +3022,7 @@ index 00000000..342b93f9
 +side = "BOTH"
 diff --git a/c2me-rewrites-chunk-serializer/src/main/resources/fabric.mod.json b/c2me-rewrites-chunk-serializer/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 11bb4286..00000000
+index 3276309e..00000000
 --- a/c2me-rewrites-chunk-serializer/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,38 +0,0 @@
@@ -3066,7 +3057,7 @@ index 11bb4286..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -3089,10 +3080,10 @@ index 11104c69..4f5ad227 100644
 +    }
 +}
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/Config.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/Config.java
-index 1ee2381b..de095966 100644
+index 12a6cfba..707b4c2e 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/Config.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/Config.java
-@@ -134,7 +134,7 @@ public class Config {
+@@ -131,7 +131,7 @@ public class Config {
                      Enabling this will almost certainly break vanilla behavior, disabled by default on fabric
                      Do not change this unless you know what you are doing
                      """)
@@ -3102,10 +3093,10 @@ index 1ee2381b..de095966 100644
      public static final boolean crashEagerlyOnError = new ConfigSystem.ConfigAccessor()
              .key("chunkSystem.crashEagerlyOnError")
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/compat/lithium/LithiumChunkStatusTrackerInvoker.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/compat/lithium/LithiumChunkStatusTrackerInvoker.java
-index 8e2bce5c..8f5aeefd 100644
+index e52f5ecf..bb8437e7 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/compat/lithium/LithiumChunkStatusTrackerInvoker.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/compat/lithium/LithiumChunkStatusTrackerInvoker.java
-@@ -24,9 +24,9 @@
+@@ -21,9 +21,9 @@
  
  package com.ishland.c2me.rewrites.chunksystem.common.compat.lithium;
  
@@ -3116,7 +3107,7 @@ index 8e2bce5c..8f5aeefd 100644
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -46,8 +46,8 @@ public class LithiumChunkStatusTrackerInvoker {
+@@ -43,8 +43,8 @@ public class LithiumChunkStatusTrackerInvoker {
          try {
              clazzChunkStatusTracker = Class.forName("net.caffeinemc.mods.lithium.common.world.chunk.ChunkStatusTracker");
          } catch (ClassNotFoundException e) {
@@ -3127,7 +3118,7 @@ index 8e2bce5c..8f5aeefd 100644
              }
              clazzChunkStatusTracker = null;
          }
-@@ -56,20 +56,24 @@ public class LithiumChunkStatusTrackerInvoker {
+@@ -53,20 +53,24 @@ public class LithiumChunkStatusTrackerInvoker {
              try {
                  methodOnChunkInaccessible = clazzChunkStatusTracker.getMethod("onChunkInaccessible", ServerWorld.class, ChunkPos.class);
              } catch (NoSuchMethodException e) {
@@ -3155,10 +3146,10 @@ index 8e2bce5c..8f5aeefd 100644
          if (MH_onChunkInaccessible != null) {
              try {
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/fapi/LifecycleEventInvoker.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/fapi/LifecycleEventInvoker.java
-index c4f46ac3..ca591b82 100644
+index f8d08658..7103863c 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/fapi/LifecycleEventInvoker.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/fapi/LifecycleEventInvoker.java
-@@ -24,12 +24,12 @@
+@@ -21,12 +21,12 @@
  
  package com.ishland.c2me.rewrites.chunksystem.common.fapi;
  
@@ -3173,7 +3164,7 @@ index c4f46ac3..ca591b82 100644
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
-@@ -40,10 +40,7 @@ public class LifecycleEventInvoker {
+@@ -37,10 +37,7 @@ public class LifecycleEventInvoker {
  
      public static void invokeChunkLoaded(ServerWorld world, WorldChunk chunk, boolean newChunk) {
          try {
@@ -3185,7 +3176,7 @@ index c4f46ac3..ca591b82 100644
          } catch (Throwable t) {
              LOGGER.error("Failed to invoke chunk load event (world={}, pos={}, newChunk={})", world, chunk.getPos(), newChunk, t);
          }
-@@ -51,7 +48,7 @@ public class LifecycleEventInvoker {
+@@ -48,7 +45,7 @@ public class LifecycleEventInvoker {
  
      public static void invokeChunkUnload(ServerWorld world, WorldChunk chunk) {
          try {
@@ -3194,7 +3185,7 @@ index c4f46ac3..ca591b82 100644
          } catch (Throwable t) {
              LOGGER.error("Failed to invoke chunk unload event (world={}, pos={})", world, chunk.getPos(), t);
          }
-@@ -60,33 +57,11 @@ public class LifecycleEventInvoker {
+@@ -57,33 +54,11 @@ public class LifecycleEventInvoker {
      private static boolean cachedNeedsInvokeChunkLevelTypeChange = false;
  
      public static boolean needsInvokeChunkLevelTypeChange() {
@@ -3231,10 +3222,10 @@ index c4f46ac3..ca591b82 100644
  
      public static void invokeChunkTicketLevelUpdated(ServerWorld world, long pos, int oldTicketLevel, int newTicketLevel, @Nullable ChunkHolder chunkHolder) {
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDisk.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDisk.java
-index 0e87d65b..47d52c7d 100644
+index d1284c78..a1447e64 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDisk.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDisk.java
-@@ -26,7 +26,6 @@ package com.ishland.c2me.rewrites.chunksystem.common.statuses;
+@@ -23,7 +23,6 @@ package com.ishland.c2me.rewrites.chunksystem.common.statuses;
  
  import com.ibm.asyncutil.util.Either;
  import com.ishland.c2me.base.common.GlobalExecutors;
@@ -3242,7 +3233,7 @@ index 0e87d65b..47d52c7d 100644
  import com.ishland.c2me.base.common.registry.SerializerAccess;
  import com.ishland.c2me.base.common.theinterface.IDirectStorage;
  import com.ishland.c2me.base.common.threadstate.ThreadInstrumentation;
-@@ -66,6 +65,8 @@ import net.minecraft.world.chunk.SerializedChunk;
+@@ -63,6 +62,8 @@ import net.minecraft.world.chunk.SerializedChunk;
  import net.minecraft.world.chunk.UpgradeData;
  import net.minecraft.world.chunk.WorldChunk;
  import net.minecraft.world.chunk.WrapperProtoChunk;
@@ -3251,7 +3242,7 @@ index 0e87d65b..47d52c7d 100644
  import org.jetbrains.annotations.NotNull;
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
-@@ -121,12 +122,14 @@ public class ReadFromDisk extends NewChunkStatus {
+@@ -118,12 +119,14 @@ public class ReadFromDisk extends NewChunkStatus {
  
                      try (var ignored = ThreadInstrumentation.getCurrent().begin(new ChunkTaskWork(context, this, true))) {
                          if (chunkSerializer.isPresent()) {
@@ -3267,7 +3258,7 @@ index 0e87d65b..47d52c7d 100644
                          } else {
                              return createEmptyProtoChunk(context);
                          }
-@@ -213,7 +216,7 @@ public class ReadFromDisk extends NewChunkStatus {
+@@ -210,7 +213,7 @@ public class ReadFromDisk extends NewChunkStatus {
                              worldChunk.setLoadedToWorld(false);
                          }
  
@@ -3276,7 +3267,7 @@ index 0e87d65b..47d52c7d 100644
                              LifecycleEventInvoker.invokeChunkUnload(((IThreadedAnvilChunkStorage) context.tacs()).getWorld(), worldChunk);
                          }
  
-@@ -264,7 +267,7 @@ public class ReadFromDisk extends NewChunkStatus {
+@@ -261,7 +264,7 @@ public class ReadFromDisk extends NewChunkStatus {
              return Single
                      .<Either<NbtCompound, byte[]>>fromCallable(() -> {
                          try (var ignored = ThreadInstrumentation.getCurrent().begin(new ChunkTaskWork(context, this, false))) {
@@ -3286,10 +3277,10 @@ index 0e87d65b..47d52c7d 100644
                      })
                      .subscribeOn(Schedulers.from(GlobalExecutors.prioritizedScheduler.executor(16) /* boost priority as we are serializing an unloaded chunk */))
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDiskAsync.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDiskAsync.java
-index 8bc3c6f8..43052261 100644
+index 9b0c6f4a..5c70e001 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDiskAsync.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDiskAsync.java
-@@ -24,6 +24,11 @@
+@@ -21,6 +21,11 @@
  
  package com.ishland.c2me.rewrites.chunksystem.common.statuses;
  
@@ -3301,7 +3292,7 @@ index 8bc3c6f8..43052261 100644
  import com.ishland.c2me.base.common.threadstate.ThreadInstrumentation;
  import com.ishland.c2me.base.common.util.RxJavaUtils;
  import com.ishland.c2me.base.mixin.access.IThreadedAnvilChunkStorage;
-@@ -41,8 +46,19 @@ import io.reactivex.rxjava3.core.Single;
+@@ -38,8 +43,19 @@ import io.reactivex.rxjava3.core.Single;
  import io.reactivex.rxjava3.schedulers.Schedulers;
  import it.unimi.dsi.fastutil.Pair;
  import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
@@ -3321,7 +3312,7 @@ index 8bc3c6f8..43052261 100644
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -74,13 +90,15 @@ public class ReadFromDiskAsync extends ReadFromDisk {
+@@ -71,13 +87,15 @@ public class ReadFromDiskAsync extends ReadFromDisk {
                          if (chunkSerializer.isPresent()) {
                              ChunkIoMainThreadTaskUtils.push(mainThreadQueue);
                              try {
@@ -3344,10 +3335,10 @@ index 8bc3c6f8..43052261 100644
                                  );
                              } finally {
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerAccessible.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerAccessible.java
-index b3cf64d9..60cf8ace 100644
+index 647eeedd..3269a5a7 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerAccessible.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerAccessible.java
-@@ -25,7 +25,6 @@
+@@ -22,7 +22,6 @@
  package com.ishland.c2me.rewrites.chunksystem.common.statuses;
  
  import com.google.common.base.Preconditions;
@@ -3355,7 +3346,7 @@ index b3cf64d9..60cf8ace 100644
  import com.ishland.c2me.base.common.threadstate.ThreadInstrumentation;
  import com.ishland.c2me.base.mixin.access.IThreadedAnvilChunkStorage;
  import com.ishland.c2me.base.mixin.access.IWorldChunk;
-@@ -119,19 +118,15 @@ public class ServerAccessible extends NewChunkStatus {
+@@ -116,19 +115,15 @@ public class ServerAccessible extends NewChunkStatus {
  
      private static void invokeFullChunkEvents(ChunkLoadingContext context, WorldChunk worldChunk, boolean wasFullChunk) {
          ServerWorld serverWorld = ((IThreadedAnvilChunkStorage) context.tacs()).getWorld();
@@ -3380,7 +3371,7 @@ index b3cf64d9..60cf8ace 100644
  
          ((IThreadedAnvilChunkStorage) context.tacs()).getCurrentChunkHolders().put(context.holder().getKey().toLong(), context.holder().getUserData().get());
          ((IThreadedAnvilChunkStorage) context.tacs()).setChunkHolderListDirty(true);
-@@ -174,9 +169,7 @@ public class ServerAccessible extends NewChunkStatus {
+@@ -171,9 +166,7 @@ public class ServerAccessible extends NewChunkStatus {
                          final WorldChunk worldChunk = (WorldChunk) chunk;
                          ServerWorld serverWorld = ((IThreadedAnvilChunkStorage) context.tacs()).getWorld();
  
@@ -3392,10 +3383,10 @@ index b3cf64d9..60cf8ace 100644
  
                          worldChunk.setLevelTypeProvider(null);
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerBlockTicking.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerBlockTicking.java
-index e6b11a18..faac340f 100644
+index 005ad49d..f2c8e8a4 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerBlockTicking.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerBlockTicking.java
-@@ -25,7 +25,6 @@
+@@ -22,7 +22,6 @@
  package com.ishland.c2me.rewrites.chunksystem.common.statuses;
  
  import com.google.common.base.Suppliers;
@@ -3403,7 +3394,7 @@ index e6b11a18..faac340f 100644
  import com.ishland.c2me.base.common.threadstate.ThreadInstrumentation;
  import com.ishland.c2me.base.mixin.access.IThreadedAnvilChunkStorage;
  import com.ishland.c2me.rewrites.chunksystem.common.ChunkLoadingContext;
-@@ -104,9 +103,7 @@ public class ServerBlockTicking extends NewChunkStatus {
+@@ -101,9 +100,7 @@ public class ServerBlockTicking extends NewChunkStatus {
                          serverWorld.disableTickSchedulers(chunk);
                          sendChunkToPlayer(context);
                          ((WorldChunkExtension) chunk).c2me$setBlockTicking(true);
@@ -3414,7 +3405,7 @@ index e6b11a18..faac340f 100644
                      }
                  })
                  .subscribeOn(Schedulers.from(((IThreadedAnvilChunkStorage) context.tacs()).getMainThreadExecutor()));
-@@ -171,7 +168,7 @@ public class ServerBlockTicking extends NewChunkStatus {
+@@ -168,7 +165,7 @@ public class ServerBlockTicking extends NewChunkStatus {
          ServerWorld serverWorld = ((IThreadedAnvilChunkStorage) context.tacs()).getWorld();
          final WorldChunk chunk = (WorldChunk) context.holder().getItem().get().chunk();
          ((WorldChunkExtension) chunk).c2me$setBlockTicking(false);
@@ -3424,10 +3415,10 @@ index e6b11a18..faac340f 100644
                      .fromRunnable(() -> {
                          Assertions.assertTrue(((IThreadedAnvilChunkStorage) context.tacs()).getMainThreadExecutor().isOnThread());
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerEntityTicking.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerEntityTicking.java
-index 27b09bcb..b93bb0b7 100644
+index 7c3890ea..698d8f17 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerEntityTicking.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ServerEntityTicking.java
-@@ -24,7 +24,6 @@
+@@ -21,7 +21,6 @@
  
  package com.ishland.c2me.rewrites.chunksystem.common.statuses;
  
@@ -3435,7 +3426,7 @@ index 27b09bcb..b93bb0b7 100644
  import com.ishland.c2me.base.common.threadstate.ThreadInstrumentation;
  import com.ishland.c2me.base.mixin.access.IThreadedAnvilChunkStorage;
  import com.ishland.c2me.rewrites.chunksystem.common.ChunkLoadingContext;
-@@ -67,7 +66,7 @@ public class ServerEntityTicking extends NewChunkStatus {
+@@ -64,7 +63,7 @@ public class ServerEntityTicking extends NewChunkStatus {
  
      @Override
      public Completable upgradeToThis(ChunkLoadingContext context, Cancellable cancellable) {
@@ -3444,7 +3435,7 @@ index 27b09bcb..b93bb0b7 100644
              return Completable.fromRunnable(() -> {
                          Assertions.assertTrue(((IThreadedAnvilChunkStorage) context.tacs()).getMainThreadExecutor().isOnThread());
  
-@@ -94,7 +93,7 @@ public class ServerEntityTicking extends NewChunkStatus {
+@@ -91,7 +90,7 @@ public class ServerEntityTicking extends NewChunkStatus {
  
      @Override
      public Completable downgradeFromThis(ChunkLoadingContext context, Cancellable cancellable) {
@@ -3454,10 +3445,10 @@ index 27b09bcb..b93bb0b7 100644
                      .fromRunnable(() -> {
                          Assertions.assertTrue(((IThreadedAnvilChunkStorage) context.tacs()).getMainThreadExecutor().isOnThread());
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/mixin/async_serialization/MixinChunkSerializer.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/mixin/async_serialization/MixinChunkSerializer.java
-index 45efd191..e5d37b02 100644
+index 36aba0e6..13474648 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/mixin/async_serialization/MixinChunkSerializer.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/mixin/async_serialization/MixinChunkSerializer.java
-@@ -32,6 +32,8 @@ import net.minecraft.util.math.ChunkSectionPos;
+@@ -29,6 +29,8 @@ import net.minecraft.util.math.ChunkSectionPos;
  import net.minecraft.world.chunk.ChunkSection;
  import net.minecraft.world.chunk.SerializedChunk;
  import net.minecraft.world.poi.PointOfInterestStorage;
@@ -3507,7 +3498,7 @@ index 00000000..23b41ac3
 +side = "BOTH"
 diff --git a/c2me-rewrites-chunk-system/src/main/resources/fabric.mod.json b/c2me-rewrites-chunk-system/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index ba80e3de..00000000
+index 0f49fba0..00000000
 --- a/c2me-rewrites-chunk-system/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -3537,7 +3528,7 @@ index ba80e3de..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -3600,7 +3591,7 @@ index 00000000..b2df9173
 +side = "BOTH"
 diff --git a/c2me-rewrites-chunkio/src/main/resources/fabric.mod.json b/c2me-rewrites-chunkio/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 2392cab3..00000000
+index 5e82f24f..00000000
 --- a/c2me-rewrites-chunkio/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -3630,7 +3621,7 @@ index 2392cab3..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -3653,10 +3644,10 @@ index 2f384468..c718e14b 100644
 +    }
 +}
 diff --git a/c2me-server-utils/src/main/java/com/ishland/c2me/server/utils/common/C2MECommands.java b/c2me-server-utils/src/main/java/com/ishland/c2me/server/utils/common/C2MECommands.java
-index 13a71260..e36260c1 100644
+index 605376ac..2701cd6b 100644
 --- a/c2me-server-utils/src/main/java/com/ishland/c2me/server/utils/common/C2MECommands.java
 +++ b/c2me-server-utils/src/main/java/com/ishland/c2me/server/utils/common/C2MECommands.java
-@@ -28,7 +28,6 @@ import com.ishland.c2me.base.mixin.access.IThreadedAnvilChunkStorage;
+@@ -25,7 +25,6 @@ import com.ishland.c2me.base.mixin.access.IThreadedAnvilChunkStorage;
  import com.ishland.c2me.notickvd.common.ChunkLevelManagerExtension;
  import com.mojang.brigadier.CommandDispatcher;
  import com.mojang.brigadier.context.CommandContext;
@@ -3664,7 +3655,7 @@ index 13a71260..e36260c1 100644
  import net.minecraft.server.command.CommandManager;
  import net.minecraft.server.command.ServerCommandSource;
  import net.minecraft.server.world.ChunkLevelManager;
-@@ -46,15 +45,15 @@ public class C2MECommands {
+@@ -43,15 +42,15 @@ public class C2MECommands {
                                          .requires(unused -> com.ishland.c2me.notickvd.ModuleEntryPoint.enabled)
                                          .executes(C2MECommands::noTickCommand)
                          )
@@ -3730,7 +3721,7 @@ index 00000000..911f619f
 +side = "BOTH"
 diff --git a/c2me-server-utils/src/main/resources/fabric.mod.json b/c2me-server-utils/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 4af8b36b..00000000
+index 31a0ed4d..00000000
 --- a/c2me-server-utils/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -3760,7 +3751,7 @@ index 4af8b36b..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -3783,10 +3774,10 @@ index 11104c69..a1e679d2 100644
 +    }
 +}
 diff --git a/c2me-threading-lighting/src/main/java/com/ishland/c2me/threading/lighting/ModuleEntryPoint.java b/c2me-threading-lighting/src/main/java/com/ishland/c2me/threading/lighting/ModuleEntryPoint.java
-index be44315d..9dccb35b 100644
+index 5afbac3e..96667236 100644
 --- a/c2me-threading-lighting/src/main/java/com/ishland/c2me/threading/lighting/ModuleEntryPoint.java
 +++ b/c2me-threading-lighting/src/main/java/com/ishland/c2me/threading/lighting/ModuleEntryPoint.java
-@@ -24,10 +24,8 @@
+@@ -21,10 +21,8 @@
  
  package com.ishland.c2me.threading.lighting;
  
@@ -3839,7 +3830,7 @@ index 00000000..7f2b7d2b
 +side = "BOTH"
 diff --git a/c2me-threading-lighting/src/main/resources/fabric.mod.json b/c2me-threading-lighting/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 5a092ec9..00000000
+index 3bbf7ad6..00000000
 --- a/c2me-threading-lighting/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,34 +0,0 @@
@@ -3870,7 +3861,7 @@ index 5a092ec9..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "custom": {
 -    "modmenu": {
 -      "parent": "c2me"
@@ -3878,12 +3869,12 @@ index 5a092ec9..00000000
 -  }
 -}
 diff --git a/gradle.properties b/gradle.properties
-index 2ae93f42..cb2d8768 100644
+index 71507fba..8259ff08 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -10,22 +10,23 @@ gradle-curseforge-publish.interop.neogradle=false
  
- maven_use_gpr=0
+ #maven_use_gpr=0
  
 -#org.gradle.configuration-cache=true
 +#fabric.loom.multiProjectOptimisation=true
@@ -3935,10 +3926,10 @@ index f274d666..a321e66a 100644
          substitute module('com.ishland.flowsched:flowsched') using project(':')
      }
 diff --git a/src/main/java/com/ishland/c2me/C2MEMod.java b/src/main/java/com/ishland/c2me/C2MEMod.java
-index 3a97ee95..96632691 100644
+index dd3b4d70..eda4cef6 100644
 --- a/src/main/java/com/ishland/c2me/C2MEMod.java
 +++ b/src/main/java/com/ishland/c2me/C2MEMod.java
-@@ -25,10 +25,11 @@
+@@ -22,10 +22,11 @@
  package com.ishland.c2me;
  
  import com.ibm.asyncutil.util.Combinators;
@@ -3951,7 +3942,7 @@ index 3a97ee95..96632691 100644
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -44,11 +45,12 @@ import java.util.concurrent.atomic.AtomicIntegerArray;
+@@ -41,11 +42,12 @@ import java.util.concurrent.atomic.AtomicIntegerArray;
  import java.util.stream.Collectors;
  import java.util.stream.IntStream;
  
@@ -3968,10 +3959,10 @@ index 3a97ee95..96632691 100644
              LOGGER.info("Benchmarking chunk stream speed");
              LOGGER.info("Warming up");
 diff --git a/src/main/java/com/ishland/c2me/PreLaunchHandler.java b/src/main/java/com/ishland/c2me/PreLaunchHandler.java
-index 18d25715..8aac04c5 100644
+index 7fa49134..78608558 100644
 --- a/src/main/java/com/ishland/c2me/PreLaunchHandler.java
 +++ b/src/main/java/com/ishland/c2me/PreLaunchHandler.java
-@@ -24,7 +24,6 @@
+@@ -21,7 +21,6 @@
  
  package com.ishland.c2me;
  
@@ -3979,7 +3970,7 @@ index 18d25715..8aac04c5 100644
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  import org.spongepowered.asm.mixin.MixinEnvironment;
-@@ -36,9 +35,8 @@ import java.util.HashSet;
+@@ -33,9 +32,8 @@ import java.util.HashSet;
  import java.util.List;
  import java.util.Set;
  
@@ -3991,7 +3982,7 @@ index 18d25715..8aac04c5 100644
          if (Boolean.getBoolean("com.ishland.c2me.mixin.doAudit")) {
              Logger auditLogger = LoggerFactory.getLogger("C2ME Mixin Audit");
              try {
-@@ -61,7 +59,11 @@ public class PreLaunchHandler implements PreLaunchEntrypoint {
+@@ -58,7 +56,11 @@ public class PreLaunchHandler implements PreLaunchEntrypoint {
                      }
                      for (String s : unhandled) {
                          auditLogger.info("Loading class {}", s);
@@ -4049,7 +4040,7 @@ index 00000000..61f6c102
 +side = "BOTH"
 diff --git a/src/main/resources/fabric.mod.json b/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index bf73b870..00000000
+index 63527179..00000000
 --- a/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,42 +0,0 @@
@@ -4069,7 +4060,7 @@ index bf73b870..00000000
 -    "discord": "https://discord.gg/Kdy8NM5HW4",
 -    "homepage": "https://modrinth.com/mod/c2me-fabric"
 -  },
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "icon": "assets/c2me/icon.png",
 -  "environment": "*",
 -  "entrypoints": {
@@ -4178,10 +4169,10 @@ index 00000000..5c62edb0
 +ordering = "NONE"
 +side = "BOTH"
 diff --git a/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/TestMixinPlugin.java b/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/TestMixinPlugin.java
-index 1b19d954..547d6125 100644
+index 9af71b2e..2e99b8bb 100644
 --- a/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/TestMixinPlugin.java
 +++ b/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/TestMixinPlugin.java
-@@ -24,8 +24,6 @@
+@@ -21,8 +21,6 @@
  
  package com.ishland.c2me.tests.testmod.mixin;
  
@@ -4190,7 +4181,7 @@ index 1b19d954..547d6125 100644
  import org.objectweb.asm.tree.ClassNode;
  import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
  import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
-@@ -50,10 +48,6 @@ public class TestMixinPlugin implements IMixinConfigPlugin {
+@@ -47,10 +45,6 @@ public class TestMixinPlugin implements IMixinConfigPlugin {
      public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
          if (mixinClassName.startsWith("com.ishland.c2me.tests.testmod.mixin.pregen."))
              return doPreGen;
@@ -4203,32 +4194,29 @@ index 1b19d954..547d6125 100644
  
 diff --git a/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/fix/MixinFixDevLaunch.java b/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/fix/MixinFixDevLaunch.java
 deleted file mode 100644
-index bec47beb..00000000
+index 3cb11e5e..00000000
 --- a/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/fix/MixinFixDevLaunch.java
 +++ /dev/null
-@@ -1,54 +0,0 @@
+@@ -1,51 +0,0 @@
 -/*
-- * The MIT License (MIT)
+- * SPDX-License-Identifier: LGPL-3.0-only
+- *
+- * This file is a part of Concurrent Chunk Management Engine,
+- * a mod designed to improve the chunk performance of Minecraft.
 - *
 - * Copyright (c) 2021-2026 ishland
 - *
-- * Permission is hereby granted, free of charge, to any person obtaining a copy
-- * of this software and associated documentation files (the "Software"), to deal
-- * in the Software without restriction, including without limitation the rights
-- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-- * copies of the Software, and to permit persons to whom the Software is
-- * furnished to do so, subject to the following conditions:
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU Lesser General Public License as
+- * published by the Free Software Foundation, version 3 only.
 - *
-- * The above copyright notice and this permission notice shall be included in
-- * all copies or substantial portions of the Software.
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU Lesser General Public License for more details.
 - *
-- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-- * THE SOFTWARE.
+- * You should have received a copy of the GNU Lesser General Public License
+- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 - */
 -
 -package com.ishland.c2me.tests.testmod.mixin.fix;
@@ -4258,6 +4246,59 @@ index bec47beb..00000000
 -    @Redirect(method = "*", at = @At(value = "INVOKE", target = "Lnet/fabricmc/loader/api/FabricLoader;isDevelopmentEnvironment()Z", remap = false), require = 0)
 -    private static boolean redirectDevEnvironmentStatic(FabricLoader unused) {
 -        return false;
+-    }
+-
+-}
+diff --git a/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/fix/remapper_being_broken/MixinGeneralUtils.java b/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/fix/remapper_being_broken/MixinGeneralUtils.java
+deleted file mode 100644
+index 0ae55a03..00000000
+--- a/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/mixin/fix/remapper_being_broken/MixinGeneralUtils.java
++++ /dev/null
+@@ -1,47 +0,0 @@
+-/*
+- * SPDX-License-Identifier: LGPL-3.0-only
+- *
+- * This file is a part of Concurrent Chunk Management Engine,
+- * a mod designed to improve the chunk performance of Minecraft.
+- *
+- * Copyright (c) 2021-2026 ishland
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU Lesser General Public License as
+- * published by the Free Software Foundation, version 3 only.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU Lesser General Public License for more details.
+- *
+- * You should have received a copy of the GNU Lesser General Public License
+- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+- */
+-
+-package com.ishland.c2me.tests.testmod.mixin.fix.remapper_being_broken;
+-
+-import net.minecraft.enchantment.Enchantment;
+-import net.minecraft.item.ItemStack;
+-import org.spongepowered.asm.mixin.Dynamic;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Pseudo;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Redirect;
+-
+-@Pseudo
+-@Mixin(targets = "com.telepathicgrunt.repurposedstructures.utils.GeneralUtils")
+-public class MixinGeneralUtils {
+-
+-    @Dynamic
+-    @Redirect(method = "lambda$enchantRandomly$2", at = @At(value = "INVOKE", target = "Lnet/minecraft/enchantment/Enchantment;isAcceptableItem(Lnet/minecraft/item/ItemStack;)Z"), remap = false)
+-    private static boolean redirectIsAcceptableItem(Enchantment instance, ItemStack stack) {
+-        try {
+-            return instance.isAcceptableItem(stack);
+-        } catch (Throwable t) {
+-            System.err.println(t.getMessage());
+-            return false;
+-        }
 -    }
 -
 -}
@@ -4310,7 +4351,7 @@ index 8b5ef320..4ae40613 100644
      "pregen.MixinMinecraftDedicatedServer",
 diff --git a/tests/test-mod/src/main/resources/fabric.mod.json b/tests/test-mod/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index e71383af..00000000
+index 1f4545f9..00000000
 --- a/tests/test-mod/src/main/resources/fabric.mod.json
 +++ /dev/null
 @@ -1,19 +0,0 @@
@@ -4322,7 +4363,7 @@ index e71383af..00000000
 -    "ishlandbukkit",
 -    "ishland"
 -  ],
--  "license": "MIT",
+-  "license": "LGPL-3.0-only",
 -  "environment": "*",
 -  "entrypoints": {
 -    "main": [

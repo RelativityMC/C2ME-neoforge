@@ -5,10 +5,10 @@ Subject: [PATCH] fix: iris version not being detected properly (NeoForge)
 
 
 diff --git a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/ModuleEntryPoint.java b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/ModuleEntryPoint.java
-index 9ba2478a..51b6ae73 100644
+index 50cc8d4d..5261ea9f 100644
 --- a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/ModuleEntryPoint.java
 +++ b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/ModuleEntryPoint.java
-@@ -33,7 +33,7 @@ public class ModuleEntryPoint {
+@@ -30,7 +30,7 @@ public class ModuleEntryPoint {
              .key("clientSideConfig.modifyMaxVDConfig.enabled")
              .comment("Whether to modify maximum view distance")
              .incompatibleMod("bobby", "*")
