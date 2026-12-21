@@ -426,7 +426,7 @@ index 976885d4..00000000
 -
 -}
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FNLBindings.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FNLBindings.java
-index ce189526..9df29d4e 100644
+index 37e514a7..3bd5ce58 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FNLBindings.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FNLBindings.java
 @@ -21,7 +21,7 @@
@@ -448,7 +448,7 @@ index ce189526..9df29d4e 100644
                  class_FastNoiseConfig = Class.forName("dev.worldgen.lithostitched.api.worldgen.densityfunction.fastnoise.FastNoiseConfig");
                  Class<?> class_FNL = Class.forName("dev.worldgen.lithostitched.api.worldgen.densityfunction.fastnoise.FNL");
 diff --git a/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FastNoiseBindings.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FastNoiseBindings.java
-index cf6104a2..c49cd1ff 100644
+index c93a0de6..de7de270 100644
 --- a/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FastNoiseBindings.java
 +++ b/c2me-base/src/main/java/com/ishland/c2me/base/common/integration/lithostitched/FastNoiseBindings.java
 @@ -21,9 +21,9 @@
@@ -469,7 +469,7 @@ index cf6104a2..c49cd1ff 100644
 -        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
 +        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
              try {
-                 class_FastNoiseDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.FastNoiseDensityFunction");
+                 class_FastNoiseFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.FastNoiseFunction");
                  class_FastNoiseConfig = Class.forName("dev.worldgen.lithostitched.api.worldgen.densityfunction.fastnoise.FastNoiseConfig");
 diff --git a/tests/test-mod/src/main/java/com/ishland/c2me/tests/testmod/C2METestMod.java b/c2me-base/src/main/java/com/ishland/c2me/base/common/network/ClientChannelRegisterPayloadEvent.java
 similarity index 65%
@@ -861,10 +861,10 @@ index 00000000..87b947f3
 +ordering = "NONE"
 +side = "BOTH"
 diff --git a/c2me-base/src/main/resources/c2me-base.mixins.json b/c2me-base/src/main/resources/c2me-base.mixins.json
-index e4e9291b..30ecd7d7 100644
+index 41dffed3..612b57c9 100644
 --- a/c2me-base/src/main/resources/c2me-base.mixins.json
 +++ b/c2me-base/src/main/resources/c2me-base.mixins.json
-@@ -67,16 +67,16 @@
+@@ -69,16 +69,16 @@
      "access.IXoroshiro128PlusPlusRandomDeriver",
      "access.IXoroshiro128PlusPlusRandomImpl",
      "access.IXoroshiro128PlusPlusRandomSplitter",
@@ -2306,58 +2306,11 @@ index 748a5aca..8485eb36 100644
 +        ])
 +    }
 +}
-diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/AxisBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/AxisBindings.java
-index 44c804c8..5be63876 100644
---- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/AxisBindings.java
-+++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/AxisBindings.java
-@@ -27,9 +27,9 @@ package com.ishland.c2me.opts.dfc.common.ast.integration.lithostitched;
- import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
- import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
- import com.ishland.c2me.opts.dfc.common.ast.misc.CoordinateF64Node;
--import net.fabricmc.loader.api.FabricLoader;
- import net.minecraft.util.math.Direction;
- import net.minecraft.world.gen.densityfunction.DensityFunction;
-+import net.neoforged.fml.loading.FMLLoader;
- import org.slf4j.Logger;
- import org.slf4j.LoggerFactory;
- 
-@@ -50,7 +50,7 @@ public class AxisBindings {
-         MethodHandle mh_axis = null;
-         boolean available = false;
- 
--        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
-+        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
-             try {
-                 class_AxisDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.AxisDensityFunction");
-                 mh_axis = MethodHandles.lookup().findVirtual(class_AxisDensityFunction, "axis", MethodType.methodType(Direction.Axis.class));
-diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CeilBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CeilBindings.java
-index 4f7882e7..c2a5aef3 100644
---- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CeilBindings.java
-+++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CeilBindings.java
-@@ -28,8 +28,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
- import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
- import com.ishland.c2me.opts.dfc.common.ast.McToAst;
- import com.ishland.c2me.opts.dfc.common.ast.unary.CeilNode;
--import net.fabricmc.loader.api.FabricLoader;
- import net.minecraft.world.gen.densityfunction.DensityFunction;
-+import net.neoforged.fml.loading.FMLLoader;
- import org.slf4j.Logger;
- import org.slf4j.LoggerFactory;
- 
-@@ -50,7 +50,7 @@ public class CeilBindings {
-         MethodHandle mh_argument = null;
-         boolean available = false;
- 
--        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
-+        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
-             try {
-                 class_CeilDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.CeilDensityFunction");
-                 mh_argument = MethodHandles.lookup().findVirtual(class_CeilDensityFunction, "argument", MethodType.methodType(DensityFunction.class));
 diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CosBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CosBindings.java
-index 6b00c443..21c82ea7 100644
+index add44178..7a53c445 100644
 --- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CosBindings.java
 +++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/CosBindings.java
-@@ -28,8 +28,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
+@@ -25,8 +25,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
  import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
  import com.ishland.c2me.opts.dfc.common.ast.McToAst;
  import com.ishland.c2me.opts.dfc.common.ast.unary.CosNode;
@@ -2367,113 +2320,66 @@ index 6b00c443..21c82ea7 100644
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -50,7 +50,7 @@ public class CosBindings {
+@@ -47,7 +47,7 @@ public class CosBindings {
          MethodHandle mh_argument = null;
          boolean available = false;
  
 -        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
 +        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
              try {
-                 class_CosDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.CosDensityFunction");
-                 mh_argument = MethodHandles.lookup().findVirtual(class_CosDensityFunction, "argument", MethodType.methodType(DensityFunction.class));
-diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/FloorBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/FloorBindings.java
-index dc1b7fe9..8b4293bb 100644
---- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/FloorBindings.java
-+++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/FloorBindings.java
-@@ -28,8 +28,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
+                 class_CosFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.CosFunction");
+                 mh_argument = MethodHandles.lookup().findVirtual(class_CosFunction, "input", MethodType.methodType(DensityFunction.class));
+diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/MergedBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/MergedBindings.java
+index c6f99519..fcbbb9c0 100644
+--- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/MergedBindings.java
++++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/MergedBindings.java
+@@ -24,8 +24,8 @@ package com.ishland.c2me.opts.dfc.common.ast.integration.lithostitched;
+ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
  import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
  import com.ishland.c2me.opts.dfc.common.ast.McToAst;
- import com.ishland.c2me.opts.dfc.common.ast.unary.FloorNode;
 -import net.fabricmc.loader.api.FabricLoader;
  import net.minecraft.world.gen.densityfunction.DensityFunction;
 +import net.neoforged.fml.loading.FMLLoader;
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -50,7 +50,7 @@ public class FloorBindings {
-         MethodHandle mh_argument = null;
-         boolean available = false;
+@@ -50,7 +50,7 @@ public class MergedBindings {
+         Class<?> class_MergedFunction = null;
+         MethodHandle mh_full = null;
  
 -        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
 +        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
-             try {
-                 class_FloorDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.FloorDensityFunction");
-                 mh_argument = MethodHandles.lookup().findVirtual(class_FloorDensityFunction, "argument", MethodType.methodType(DensityFunction.class));
-diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/MixBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/MixBindings.java
-index 954f4d55..3ee8d7c7 100644
---- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/MixBindings.java
-+++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/MixBindings.java
-@@ -29,8 +29,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstNode;
- import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
- import com.ishland.c2me.opts.dfc.common.ast.McToAst;
- import com.ishland.c2me.opts.dfc.common.ast.integration.lithostitched.misc.MixNode;
--import net.fabricmc.loader.api.FabricLoader;
- import net.minecraft.world.gen.densityfunction.DensityFunction;
-+import net.neoforged.fml.loading.FMLLoader;
- import org.slf4j.Logger;
- import org.slf4j.LoggerFactory;
- 
-@@ -55,7 +55,7 @@ public class MixBindings {
-         MethodHandle mh_argument2 = null;
-         boolean available = false;
- 
--        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
-+        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
-             try {
-                 class_MixDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.MixDensityFunction");
-                 mh_input = MethodHandles.lookup().findVirtual(class_MixDensityFunction, "input", MethodType.methodType(DensityFunction.class));
-diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SelectBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SelectBindings.java
-index be2c806e..05f1d1cb 100644
---- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SelectBindings.java
-+++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SelectBindings.java
-@@ -29,9 +29,9 @@ import com.ishland.c2me.opts.dfc.common.ast.AstNode;
- import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
- import com.ishland.c2me.opts.dfc.common.ast.McToAst;
- import com.ishland.c2me.opts.dfc.common.ast.integration.lithostitched.misc.SelectF64Node;
--import net.fabricmc.loader.api.FabricLoader;
- import net.minecraft.util.dynamic.Range;
- import net.minecraft.world.gen.densityfunction.DensityFunction;
-+import net.neoforged.fml.loading.FMLLoader;
- import org.slf4j.Logger;
- import org.slf4j.LoggerFactory;
- 
-@@ -61,7 +61,7 @@ public class SelectBindings {
-         MethodHandle mh_range = null;
-         boolean available = false;
- 
--        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
-+        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
-             try {
-                 class_SelectDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.SelectDensityFunction");
-                 mh_input = MethodHandles.lookup().findVirtual(class_SelectDensityFunction, "input", MethodType.methodType(DensityFunction.class));
+             class_MergedFunction = tryFindClass();
+             if (class_MergedFunction == null) {
+                 LOGGER.warn("Unable to find lithostitched merged density function");
 diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/ShiftBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/ShiftBindings.java
-index 223509db..53784550 100644
+index 1cdabe36..1756a36d 100644
 --- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/ShiftBindings.java
 +++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/ShiftBindings.java
-@@ -30,8 +30,8 @@ import com.ishland.c2me.opts.dfc.common.ast.McToAst;
- import com.ishland.c2me.opts.dfc.common.ast.binary.AddNode;
- import com.ishland.c2me.opts.dfc.common.ast.misc.RepositionNode;
+@@ -29,8 +29,8 @@ import com.ishland.c2me.opts.dfc.common.ast.conversion.ToF64Node;
  import com.ishland.c2me.opts.dfc.common.ast.misc.CoordinateF64Node;
+ import com.ishland.c2me.opts.dfc.common.ast.misc.RepositionNode;
+ import com.ishland.c2me.opts.dfc.common.ast.unary.RoundTowardsZeroNode;
 -import net.fabricmc.loader.api.FabricLoader;
  import net.minecraft.world.gen.densityfunction.DensityFunction;
 +import net.neoforged.fml.loading.FMLLoader;
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -58,7 +58,7 @@ public class ShiftBindings {
+@@ -57,7 +57,7 @@ public class ShiftBindings {
          MethodHandle mh_shiftZ = null;
          boolean available = false;
  
 -        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
 +        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
              try {
-                 class_ShiftDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.ShiftDensityFunction");
-                 mh_input = MethodHandles.lookup().findVirtual(class_ShiftDensityFunction, "input", MethodType.methodType(DensityFunction.class));
+                 class_ShiftFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.ShiftFunction");
+                 mh_input = MethodHandles.lookup().findVirtual(class_ShiftFunction, "input", MethodType.methodType(DensityFunction.class));
 diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SinBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SinBindings.java
-index 58be5cf6..eb110046 100644
+index 834fc16f..ddaeb337 100644
 --- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SinBindings.java
 +++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SinBindings.java
-@@ -28,8 +28,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
+@@ -25,8 +25,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
  import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
  import com.ishland.c2me.opts.dfc.common.ast.McToAst;
  import com.ishland.c2me.opts.dfc.common.ast.unary.SinNode;
@@ -2483,53 +2389,30 @@ index 58be5cf6..eb110046 100644
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -50,7 +50,7 @@ public class SinBindings {
+@@ -47,7 +47,7 @@ public class SinBindings {
          MethodHandle mh_argument = null;
          boolean available = false;
  
 -        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
 +        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
              try {
-                 class_SinDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.SinDensityFunction");
-                 mh_argument = MethodHandles.lookup().findVirtual(class_SinDensityFunction, "argument", MethodType.methodType(DensityFunction.class));
-diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SqrtBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SqrtBindings.java
-index 07d41f80..43958a3c 100644
---- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SqrtBindings.java
-+++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/lithostitched/SqrtBindings.java
-@@ -28,8 +28,8 @@ import com.ishland.c2me.opts.dfc.common.ast.AstEmitter;
- import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
- import com.ishland.c2me.opts.dfc.common.ast.McToAst;
- import com.ishland.c2me.opts.dfc.common.ast.unary.SqrtNode;
--import net.fabricmc.loader.api.FabricLoader;
- import net.minecraft.world.gen.densityfunction.DensityFunction;
-+import net.neoforged.fml.loading.FMLLoader;
- import org.slf4j.Logger;
- import org.slf4j.LoggerFactory;
- 
-@@ -50,7 +50,7 @@ public class SqrtBindings {
-         MethodHandle mh_argument = null;
-         boolean available = false;
- 
--        if (FabricLoader.getInstance().isModLoaded("lithostitched")) {
-+        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithostitched"))) {
-             try {
-                 class_SqrtDensityFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.SqrtDensityFunction");
-                 mh_argument = MethodHandles.lookup().findVirtual(class_SqrtDensityFunction, "argument", MethodType.methodType(DensityFunction.class));
+                 class_SinFunction = Class.forName("dev.worldgen.lithostitched.impl.worldgen.densityfunction.SinFunction");
+                 mh_argument = MethodHandles.lookup().findVirtual(class_SinFunction, "input", MethodType.methodType(DensityFunction.class));
 diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/tectonic/ConfigClampBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/tectonic/ConfigClampBindings.java
-index c38a3fad..35b5a08a 100644
+index cfed3985..1e6b6236 100644
 --- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/tectonic/ConfigClampBindings.java
 +++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/tectonic/ConfigClampBindings.java
-@@ -29,8 +29,8 @@ import com.ishland.c2me.opts.dfc.common.ast.FrontendRegistry;
- import com.ishland.c2me.opts.dfc.common.ast.McToAst;
+@@ -27,8 +27,8 @@ import com.ishland.c2me.opts.dfc.common.ast.McToAst;
  import com.ishland.c2me.opts.dfc.common.ast.binary.MaxNode;
  import com.ishland.c2me.opts.dfc.common.ast.binary.MinNode;
+ import com.ishland.c2me.opts.dfc.common.ast.misc.ConstantF32Node;
 -import net.fabricmc.loader.api.FabricLoader;
  import net.minecraft.world.gen.densityfunction.DensityFunction;
 +import net.neoforged.fml.loading.FMLLoader;
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -55,7 +55,7 @@ public class ConfigClampBindings {
+@@ -53,7 +53,7 @@ public class ConfigClampBindings {
          MethodHandle mh_max = null;
          boolean available = false;
  
@@ -2539,20 +2422,22 @@ index c38a3fad..35b5a08a 100644
                  class_ConfigClamp = Class.forName("dev.worldgen.tectonic.worldgen.densityfunction.ConfigClamp");
                  mh_input = MethodHandles.lookup().findVirtual(class_ConfigClamp, "input", MethodType.methodType(DensityFunction.class));
 diff --git a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/tectonic/ConfigNoiseBindings.java b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/tectonic/ConfigNoiseBindings.java
-index 537744b1..b156dd16 100644
+index c26de852..5e8edf98 100644
 --- a/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/tectonic/ConfigNoiseBindings.java
 +++ b/c2me-opts-dfc/src/main/java/com/ishland/c2me/opts/dfc/common/ast/integration/tectonic/ConfigNoiseBindings.java
-@@ -32,8 +32,8 @@ import com.ishland.c2me.opts.dfc.common.ast.binary.MulNode;
+@@ -31,10 +31,10 @@ import com.ishland.c2me.opts.dfc.common.ast.misc.ConstantF32Node;
  import com.ishland.c2me.opts.dfc.common.ast.misc.ConstantF64Node;
  import com.ishland.c2me.opts.dfc.common.ast.misc.CoordinateF64Node;
- import com.ishland.c2me.opts.dfc.common.ast.misc.GenericShiftedF64NoiseNode;
+ import com.ishland.c2me.opts.dfc.common.ast.misc.GenericShiftedF32NoiseNode;
 -import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.registry.entry.RegistryEntry;
+ import net.minecraft.util.math.noise.FractalNoiseParameters;
  import net.minecraft.world.gen.densityfunction.DensityFunction;
 +import net.neoforged.fml.loading.FMLLoader;
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -66,7 +66,7 @@ public class ConfigNoiseBindings {
+@@ -67,7 +67,7 @@ public class ConfigNoiseBindings {
          MethodHandle mh_smootherScaling = null;
          boolean available = false;
  
@@ -2560,7 +2445,7 @@ index 537744b1..b156dd16 100644
 +        if (FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("tectonic"))) {
              try {
                  class_ConfigNoise = Class.forName("dev.worldgen.tectonic.worldgen.densityfunction.ConfigNoise");
-                 mh_noise = MethodHandles.lookup().findVirtual(class_ConfigNoise, "noise", MethodType.methodType(DensityFunction.Noise.class));
+                 mh_noise = MethodHandles.lookup().findVirtual(class_ConfigNoise, "noise", MethodType.methodType(RegistryEntry.class));
 diff --git a/c2me-opts-dfc/src/main/resources/META-INF/neoforge.mods.toml b/c2me-opts-dfc/src/main/resources/META-INF/neoforge.mods.toml
 new file mode 100644
 index 00000000..a59a0213
@@ -2602,10 +2487,10 @@ index 00000000..a59a0213
 +side = "BOTH"
 diff --git a/c2me-opts-dfc/src/main/resources/fabric.mod.json b/c2me-opts-dfc/src/main/resources/fabric.mod.json
 deleted file mode 100644
-index 8fe88019..00000000
+index 010fc662..00000000
 --- a/c2me-opts-dfc/src/main/resources/fabric.mod.json
 +++ /dev/null
-@@ -1,33 +0,0 @@
+@@ -1,32 +0,0 @@
 -{
 -  "schemaVersion": 1,
 -  "id": "c2me-opts-dfc",
@@ -2621,7 +2506,6 @@ index 8fe88019..00000000
 -    "fabricloader": "*",
 -    "c2me-base": "*"
 -  },
--
 -  "authors": [
 -    "RelativityMC",
 -    "ishland"
@@ -4130,7 +4014,7 @@ index 3bbf7ad6..00000000
 -  }
 -}
 diff --git a/gradle.properties b/gradle.properties
-index 4af2b465..11da4d16 100644
+index aadc7cf3..22ae9b22 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -10,22 +10,23 @@ gradle-curseforge-publish.interop.neogradle=false
@@ -4141,12 +4025,12 @@ index 4af2b465..11da4d16 100644
 +#fabric.loom.multiProjectOptimisation=true
  # Fabric Properties
  # check these on https://fabricmc.net/versions.html
- minecraft_version=26.4
- yarn_mappings=26.4+build.1
--loader_version=0.19.5
--fabric_version=0.169.2+26.4
+ minecraft_version=26.4.1
+ yarn_mappings=26.4.1+build.1
+-loader_version=0.20.1
+-fabric_version=0.169.3+26.4.1
 +# neoforge version, latest version can be found on https://projects.neoforged.net/neoforged/neoforge
-+forge_version=26.4.0.0-beta
++forge_version=26.4.1.4-beta
 +yarn_mappings_patch_neoforge_version=26.3+build.6
  # Mod Properties
  mod_version=0.4.2-alpha.0
@@ -4154,7 +4038,7 @@ index 4af2b465..11da4d16 100644
 -archives_base_name=c2me-fabric
 +archives_base_name=c2me-neoforge
  # Publishing metadtaa
- curseforge_minecraft_versions=26.4
+ curseforge_minecraft_versions=26.4.1
  # Java Dependencies
  async_util_version=0.1.0
 -night_config_version=3.6.5
@@ -4163,7 +4047,7 @@ index 4af2b465..11da4d16 100644
  rxjava_version=3.1.12
  reactive_streams_version=1.0.4
 diff --git a/settings.gradle b/settings.gradle
-index f274d666..a321e66a 100644
+index 4e678b2e..2c9304e0 100644
 --- a/settings.gradle
 +++ b/settings.gradle
 @@ -4,13 +4,18 @@ pluginManagement {
