@@ -987,7 +987,7 @@ index 50cc8d4d..5261ea9f 100644
  
      static {
 diff --git a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/ClientExtNetworking.java b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/ClientExtNetworking.java
-index f5f3b77f..8fe65962 100644
+index 94355935..711ad1d9 100644
 --- a/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/ClientExtNetworking.java
 +++ b/c2me-client-uncapvd/src/main/java/com/ishland/c2me/client/uncapvd/common/ClientExtNetworking.java
 @@ -21,11 +21,16 @@
@@ -1010,7 +1010,7 @@ index f5f3b77f..8fe65962 100644
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -35,19 +40,21 @@ public class ClientExtNetworking {
+@@ -35,17 +40,19 @@ public class ClientExtNetworking {
  
      public static final Logger LOGGER = LoggerFactory.getLogger("C2ME ClientExtNetworking");
  
@@ -1022,23 +1022,21 @@ index f5f3b77f..8fe65962 100644
              return;
          }
 -        if (catchExceptions(() -> ClientPlayNetworking.canSend(ExtRenderDistance.ID))) {
+-            ClientPlayNetworking.send(new ExtRenderDistance(viewDistance));
 +        ClientPlayNetworkHandler handler = client.getNetworkHandler();
 +        if (handler == null) return;
 +        if (handler.getPhase() == NetworkPhase.PLAY && NetworkRegistry.hasChannel(handler, ExtRenderDistance.ID.id())) {
-             LOGGER.info("Changing view distance to {} (play stage)", viewDistance);
--            ClientPlayNetworking.send(new ExtRenderDistance(viewDistance));
 +            ClientPacketDistributor.sendToServer(new ExtRenderDistance(viewDistance));
              return;
          }
 -        if (catchExceptions(() -> ClientConfigurationNetworking.canSend(ExtRenderDistance.ID))) {
-+        if (handler.getPhase() == NetworkPhase.CONFIGURATION && NetworkRegistry.hasChannel(handler, ExtRenderDistance.ID.id())) {
-             LOGGER.info("Changing view distance to {} (config stage)", viewDistance);
 -            ClientConfigurationNetworking.send(new ExtRenderDistance(viewDistance));
++        if (handler.getPhase() == NetworkPhase.CONFIGURATION && NetworkRegistry.hasChannel(handler, ExtRenderDistance.ID.id())) {
 +            ClientPacketDistributor.sendToServer(new ExtRenderDistance(viewDistance));
              return;
          }
      }
-@@ -60,10 +67,10 @@ public class ClientExtNetworking {
+@@ -58,10 +65,10 @@ public class ClientExtNetworking {
          }
      }
  
@@ -3368,7 +3366,7 @@ index f8d08658..b5c4046d 100644
  
  }
 diff --git a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDisk.java b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDisk.java
-index 2bac3711..20453efd 100644
+index 3eb7e363..9664551b 100644
 --- a/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDisk.java
 +++ b/c2me-rewrites-chunk-system/src/main/java/com/ishland/c2me/rewrites/chunksystem/common/statuses/ReadFromDisk.java
 @@ -23,7 +23,6 @@ package com.ishland.c2me.rewrites.chunksystem.common.statuses;
